@@ -253,7 +253,9 @@ test("Von der Liste zur Seite: Reihenfolge, BGG-Daten, Vorschlag statt Raten", a
   const bau = await lauf(process.execPath, ["node_modules/@11ty/eleventy/cmd.cjs", "--quiet", `--output=${ausgabe}`], env);
   assert.equal(bau.code, 0, bau.text);
   const start = fs.readFileSync(path.join(ausgabe, "index.html"), "utf8");
-  assert.ok(start.indexOf("Beispiel Eins") < start.indexOf("Beispiel Zwei"), "Reihenfolge nach Partien");
+  // Hotlist auf der Startseite: Beispiel Zwei hat nur eine Partie und fehlt deshalb
+  assert.match(start, /Beispiel Eins/);
+  assert.doesNotMatch(start, /Beispiel Zwei/, "Hotlist nur mit mehr als einer Partie");
   assert.match(start, /class="fokus-kasten"[\s\S]*Beispiel Eins[\s\S]*Unsere Note 7,5/);
   assert.match(start, /Nächster Spieleabend[\s\S]*Mi, 04\.11\.2026/);
   const spieleSeite = fs.readFileSync(path.join(ausgabe, "spiele/index.html"), "utf8");

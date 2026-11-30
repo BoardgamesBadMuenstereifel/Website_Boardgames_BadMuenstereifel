@@ -222,7 +222,8 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
   const mitSpiel = (r) => ({ ...r, spiel: spiele.get(r.schluessel) });
   const maxDauer = (schluessel) => spiele.get(schluessel)?.bgg?.maxDauer || null;
   const meist12 = rangliste(partien, monateZurueck(heute, 12), maxDauer).map(mitSpiel);
-  const meist3 = rangliste(partien, monateZurueck(heute, 3), maxDauer).map(mitSpiel);
+  // Hotlist: nur Spiele mit mehr als einer Partie, damit eine einzelne lange Partie nicht reicht
+  const meist3 = rangliste(partien, monateZurueck(heute, 3), maxDauer).filter((r) => r.partien > 1).map(mitSpiel);
   // Hall of Fame: die meiste Spielzeit seit Beginn der Aufzeichnung (wie Hotlist: Partien × maximale Dauer)
   const hallOfFame = rangliste(partien, null, maxDauer).slice(0, 10).map(mitSpiel);
   const erstesDatum = partien.reduce((min, p) => (!min || p.datum < min ? p.datum : min), "");

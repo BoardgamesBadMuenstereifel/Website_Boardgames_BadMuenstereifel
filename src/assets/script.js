@@ -146,6 +146,35 @@
     streifen.addEventListener("scroll", pruefen, { passive: true });
     window.addEventListener("resize", pruefen);
     pruefen();
+
+    // Automatisch durchlaufen: alle 4 Sekunden ein Foto weiter, am Ende zurück zum Anfang.
+    // Pause, solange die Maus darauf liegt, ein Foto den Fokus hat, ein Foto groß offen ist,
+    // der Streifen nicht zu sehen ist oder der Tab im Hintergrund liegt.
+    // Wer selbst blättert, wischt oder tippt, hat die Kontrolle: dann läuft nichts mehr von allein.
+    // Bei „Bewegung reduzieren“ im Betriebssystem läuft der Streifen gar nicht erst los.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var gestoppt = false, sichtbar = false, ueber = false;
+    function schritt() {
+      var bilder = streifen.children;
+      return bilder.length > 1 ? bilder[1].offsetLeft - bilder[0].offsetLeft : streifen.clientWidth;
+    }
+    function weiter() {
+      if (gestoppt || !sichtbar || ueber || document.hidden || rahmen.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
+      var max = streifen.scrollWidth - streifen.clientWidth - 2;
+      if (max <= 0) return;
+      if (streifen.scrollLeft >= max) streifen.scrollTo({ left: 0 });
+      else streifen.scrollBy({ left: schritt() });
+    }
+    var takt = setInterval(weiter, 4000);
+    function stoppen() { gestoppt = true; clearInterval(takt); }
+    rahmen.addEventListener("mouseenter", function () { ueber = true; });
+    rahmen.addEventListener("mouseleave", function () { ueber = false; });
+    ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (art) {
+      rahmen.addEventListener(art, stoppen, { passive: true });
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (eintraege) { sichtbar = eintraege[0].isIntersecting; }, { threshold: 0.5 }).observe(streifen);
+    } else sichtbar = true;
   });
 })();
 

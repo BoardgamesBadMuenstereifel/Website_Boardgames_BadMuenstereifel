@@ -7757,6 +7757,36 @@
    "cover": "/assets/cover/269207.jpg",
    "abgerufen": "2026-12-17T10:16:37.172Z"
   },
+  "270233": {
+   "id": "270233",
+   "name": "Heul doch! Mau Mau",
+   "jahr": 2019,
+   "minSpieler": 3,
+   "maxSpieler": 6,
+   "minDauer": 15,
+   "maxDauer": 25,
+   "alter": 8,
+   "bewertung": 6.7,
+   "komplexitaet": 1.1,
+   "beschreibung": "Game play in Heul doch! Mau Mau is simple, but it may bring you to tears all the same when you give points away to other players. The game consists of 98 cards, with 1-7 each appearing twice in seven colors. Each player starts with a random card face up in front of them as a personal discard pile as well as a hand of four cards. On a turn, you must play one card from your hand following the familiar game play rules of matching the color or number.",
+   "verlage": [
+    "Ravensburger AG"
+   ],
+   "kategorien": [
+    "Card Game"
+   ],
+   "mechaniken": [
+    "Hand Management"
+   ],
+   "designer": [
+    "Leo Colovini"
+   ],
+   "illustration": [
+    "Marek Bláha"
+   ],
+   "cover": "/assets/cover/270233.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
+  },
   "270269": {
    "id": "270269",
    "name": "Ninja Academy",
@@ -11413,6 +11443,43 @@
    "cover": "/assets/cover/353150.jpg",
    "abgerufen": "2026-12-17T10:15:42.703Z"
   },
+  "353942": {
+   "id": "353942",
+   "name": "Santa's Workshop (Second Edition)",
+   "jahr": 2023,
+   "minSpieler": 2,
+   "maxSpieler": 5,
+   "minDauer": 30,
+   "maxDauer": 60,
+   "alter": 6,
+   "bewertung": 7.7,
+   "komplexitaet": 2.1,
+   "beschreibung": "It&rsquo;s late in December, and Santa is gearing up for his big night. His elvish helpers are busy making sure he's ready to deliver joy across the world! The elves have a lot to do: toys to be built and assembled, reindeer to be tended in the stables, and the North Pole's own Christmas tree to decorate. It's a time of unbelievable hustle and bustle! After the Christmas season is over, Santa always takes his own holiday, somewhere sunny and warm, and he brings along the most industrious team of elves as a reward. Can you lead your elvish crew to earn a spot with Santa on vacation?",
+   "verlage": [
+    "Elf Creek Games",
+    "A-Z kiadó",
+    "Devir"
+   ],
+   "kategorien": [
+    "Fantasy",
+    "Mythology"
+   ],
+   "mechaniken": [
+    "Set Collection",
+    "Worker Placement",
+    "Worker Placement, Different Worker Types"
+   ],
+   "designer": [
+    "Keith Ferguson"
+   ],
+   "illustration": [
+    "Andrew Bosley",
+    "Jacqui Davis",
+    "Matt Paquette & Co."
+   ],
+   "cover": "/assets/cover/353942.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
+  },
   "354886": {
    "id": "354886",
    "name": "Quacks & Co.: Quedlinburg Dash",
@@ -14115,6 +14182,41 @@
    "cover": "/assets/cover/391163.jpg",
    "abgerufen": "2026-12-17T10:16:04.412Z"
   },
+  "391886": {
+   "id": "391886",
+   "name": "Canopy: Evergreen",
+   "jahr": 2024,
+   "minSpieler": 1,
+   "maxSpieler": 4,
+   "minDauer": 45,
+   "maxDauer": 60,
+   "alter": 10,
+   "bewertung": 7.2,
+   "komplexitaet": 2.3,
+   "beschreibung": "Underneath the dense canopy of the Pacific Northwest rainforests, a thriving ecosystem exists. Schools of salmon swim upstream, wildflowers and lush ferns dot the mossy floor, and a gray wolf looks for its next meal. In Canopy: Evergreen, players compete to grow the tallest trees, collect sets of wild plants, and create bountiful habitats to help native animals thrive. In the game, players take turns selecting new cards for their forest from three growth piles.",
+   "verlage": [
+    "Weird City Games",
+    "Piatnik"
+   ],
+   "kategorien": [
+    "Animals",
+    "Environmental"
+   ],
+   "mechaniken": [
+    "Open Drafting",
+    "Push Your Luck",
+    "Set Collection",
+    "Variable Player Powers"
+   ],
+   "designer": [
+    "Tim Eisner"
+   ],
+   "illustration": [
+    "Vincent Dutrait"
+   ],
+   "cover": "/assets/cover/391886.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
+  },
   "392023": {
    "id": "392023",
    "name": "Mycelia",
@@ -15620,6 +15722,37 @@
    "cover": "/assets/cover/410201.jpg",
    "abgerufen": "2026-12-17T10:16:26.619Z"
   },
+  "410764": {
+   "id": "410764",
+   "name": "FINITO!",
+   "jahr": 2024,
+   "minSpieler": 2,
+   "maxSpieler": 5,
+   "minDauer": 15,
+   "maxDauer": 30,
+   "alter": 8,
+   "bewertung": 5.4,
+   "komplexitaet": 1,
+   "beschreibung": "Are you on a run? Then savor it! Play as many cards as possible in FINITO!...ideally all of them at once, but if another player has an identical card in their hand, they can slow you down with a malicious \"Finito!\" and give you a bunch of penalty cards! —description from the publisher",
+   "verlage": [
+    "Game Factory"
+   ],
+   "kategorien": [
+    "Card Game"
+   ],
+   "mechaniken": [
+    "Chaining",
+    "Push Your Luck"
+   ],
+   "designer": [
+    "Garrett J. Donner",
+    "Brian S. Spence",
+    "Michael S. Steer"
+   ],
+   "illustration": [],
+   "cover": "/assets/cover/410764.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
+  },
   "411255": {
    "id": "411255",
    "name": "Solstis",
@@ -15875,6 +16008,37 @@
    ],
    "cover": "/assets/cover/414275.jpg",
    "abgerufen": "2026-12-17T10:15:26.976Z"
+  },
+  "415090": {
+   "id": "415090",
+   "name": "Rainbow",
+   "jahr": 2024,
+   "minSpieler": 2,
+   "maxSpieler": 6,
+   "minDauer": 10,
+   "maxDauer": 20,
+   "alter": 7,
+   "bewertung": 6.8,
+   "komplexitaet": 1.3,
+   "beschreibung": "Rainbow is a quick-playing hand management game where players play solo cards, sets, or runs to win points on cards in the center of the table. The cards that were played in the previous round are the NEW points available to win in the next round. Most points at the end of the game wins! —description from the publisher",
+   "verlage": [
+    "Allplay",
+    "Gémklub"
+   ],
+   "kategorien": [
+    "Card Game"
+   ],
+   "mechaniken": [
+    "Hand Management"
+   ],
+   "designer": [
+    "Mito Sazuki"
+   ],
+   "illustration": [
+    "別府さい (Sai Beppu)"
+   ],
+   "cover": "/assets/cover/415090.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
   },
   "415836": {
    "id": "415836",
@@ -17529,6 +17693,43 @@
    "cover": "/assets/cover/438442.jpg",
    "abgerufen": "2026-12-17T10:15:32.201Z"
   },
+  "439305": {
+   "id": "439305",
+   "name": "Flamecraft Duals",
+   "jahr": 2025,
+   "minSpieler": 1,
+   "maxSpieler": 2,
+   "minDauer": 30,
+   "maxDauer": 45,
+   "alter": 10,
+   "bewertung": 7.9,
+   "komplexitaet": 1.6,
+   "beschreibung": "Ever wondered what the dragons of Flamecraft do on their lunch break? Play Flamecraft Duals, of course! Set in the world of Flamecraft, Duals is a two-player travel-friendly game of pattern-making and quick, puzzly fun! You will meet the artisan dragons again with new powers, and this time the challenge is to get your dragons in a row. As you draw dragons, you might get lucky and come across a rare dual-colored Hydragon, with double the artisanal skills!",
+   "verlage": [
+    "Cardboard Alchemy",
+    "asmodee",
+    "CrowD Games",
+    "Maldito Games",
+    "White Goblin Games",
+    "Ігромаг"
+   ],
+   "kategorien": [
+    "Abstract Strategy",
+    "Fantasy"
+   ],
+   "mechaniken": [
+    "Pattern Building",
+    "Tile Placement"
+   ],
+   "designer": [
+    "Manny Vega"
+   ],
+   "illustration": [
+    "Sandara Tang"
+   ],
+   "cover": "/assets/cover/439305.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
+  },
   "440007": {
    "id": "440007",
    "name": "The Druids of Edora",
@@ -18431,6 +18632,43 @@
    ],
    "cover": "/assets/cover/458320.jpg",
    "abgerufen": "2026-12-17T10:16:42.388Z"
+  },
+  "460943": {
+   "id": "460943",
+   "name": "Shimoda: Perry Road",
+   "jahr": 2026,
+   "minSpieler": 2,
+   "maxSpieler": 2,
+   "minDauer": 10,
+   "maxDauer": 15,
+   "alter": 8,
+   "bewertung": 7.6,
+   "komplexitaet": 2,
+   "beschreibung": "A fast, clever competition along a beautiful historic road Step onto Perry Road, a picturesque riverside promenade in Shimoda, Shizuoka, Japan — a road where history still lingers, once walked by Commodore Perry during treaty negotiations. In Shimoda: Perry Road, players take on the role of merchant leaders, strategically placing shops to attract tourists and energize the street. With rules learned in under one minute and a playtime of just 15 minutes, the game blends smart decision-making with a touch of luck, offering a fast, engaging two-player experience that anyone can enjoy.",
+   "verlage": [
+    "Mandoo Games",
+    "Punch Board"
+   ],
+   "kategorien": [
+    "Card Game",
+    "Travel"
+   ],
+   "mechaniken": [
+    "Area Majority / Influence",
+    "End Game Bonuses",
+    "Open Drafting",
+    "Pick-up and Deliver",
+    "Set Collection"
+   ],
+   "designer": [
+    "Lee Ju-Hwa",
+    "Giung Kim"
+   ],
+   "illustration": [
+    "Siwon Hwang"
+   ],
+   "cover": "/assets/cover/460943.jpg",
+   "abgerufen": "2026-12-18T07:55:57.775Z"
   },
   "460963": {
    "id": "460963",

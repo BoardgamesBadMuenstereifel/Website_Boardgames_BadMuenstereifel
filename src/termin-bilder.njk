@@ -50,53 +50,61 @@ eleventyExcludeFromCollections: true
   .folie-rahmen.hoch { height: calc(1920px * var(--s, .36)); }
   .folie-nr { font-size: 13px; color: var(--creme); }
 
-  /* ---------- Bild 1080 × 1350 bzw. Story 1080 × 1920 ---------- */
+  /* ---------- Bild 1080 × 1350 bzw. Story 1080 × 1920, dunkel wie Top 10 und Monatsrückblick ----------
+     Oben ein eigenes Foto, das nach unten in den Hintergrund übergeht. Keine Schatten: html2canvas zeichnet sie als harte Kästen. */
   .folie { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform: scale(var(--s, .36)); transform-origin: 0 0;
-    display: flex; flex-direction: column; overflow: hidden; color: var(--tinte); font-family: var(--text);
-    background: radial-gradient(900px 700px at 100% 100%, rgba(225,159,66,.2), transparent 60%), var(--creme); }
-  .f-band { background: var(--aubergine); color: var(--creme-hell); padding: 54px 64px 46px; position: relative;
-    background-image: radial-gradient(rgba(255,255,255,.05) 2px, transparent 2.3px); background-size: 28px 28px; }
-  .f-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--gold); }
-  .f-ueber { font: 700 26px var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
-  .f-titel { font: 700 96px/1.02 var(--titel); margin-top: 10px; }
-  .f-inhalt { flex: 1; min-height: 0; padding: 54px 64px 0; display: flex; flex-direction: column; gap: 32px; }
+    display: flex; flex-direction: column; overflow: hidden; color: var(--creme-hell); font-family: var(--text);
+    background: radial-gradient(900px 650px at 110% 110%, rgba(33,68,76,.75), transparent 60%), var(--tinte); }
+  .f-foto { flex: none; position: relative; height: 640px; background: var(--aubergine) center / cover no-repeat; }
+  .f-foto::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -3px;
+    background: linear-gradient(rgba(43,37,48,.45) 0, rgba(43,37,48,0) 190px, rgba(43,37,48,0) 38%, rgba(43,37,48,.8) 76%, #2b2530 98%); }
+  .f-ueber { position: absolute; left: 64px; top: 52px; background: var(--gold); color: var(--tinte); border-radius: 999px; padding: 13px 28px;
+    font: 700 25px var(--text); letter-spacing: .12em; text-transform: uppercase; }
+  .f-spiel { position: absolute; right: 64px; top: 52px; background: rgba(43,37,48,.82); color: var(--creme-hell); border-radius: 999px; padding: 13px 26px; font: 700 25px var(--text); }
+  .f-spiel:empty { display: none; }
+  .f-titel { position: absolute; left: 64px; right: 64px; bottom: 22px; font: 700 116px/1 var(--titel); }
+  .f-titel.lang { font-size: 96px; }
+  .f-inhalt { flex: 1; min-height: 0; padding: 30px 64px 0; display: flex; flex-direction: column; gap: 28px; }
+  .f-inhalt::before { content: ""; width: 120px; height: 6px; border-radius: 3px; background: var(--gold); flex: none; }
 
-  .wann { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px; }
-  .kalenderblatt { flex: none; width: 290px; border-radius: 26px; overflow: hidden; background: var(--creme-hell); text-align: center;
-    border-bottom: 7px solid #d2bfa6; }  /* ohne Schatten: html2canvas malt ihn als graue Kanten */
-  .kalenderblatt .tag { background: var(--gold); font: 700 46px var(--text); padding: 14px 0; letter-spacing: .06em; }
-  .kalenderblatt .zahl { font: 700 140px/1 var(--titel); padding-top: 18px; }
-  .kalenderblatt .monat { font: 700 46px var(--text); color: var(--aubergine); padding: 4px 0 20px; text-transform: uppercase; letter-spacing: .1em; }
-  .wo { display: flex; flex-direction: column; gap: 14px; }
-  .zeit { font: 700 92px/1 var(--titel); }
-  .zeit small { display: block; font: 400 28px var(--text); color: var(--aubergine); margin-top: 10px; }
-  .ort { font: 700 52px/1.12 var(--titel); }
-  .adresse { font: 400 31px/1.3 var(--text); margin-top: 8px; color: var(--aubergine); }
+  .wann { display: flex; align-items: center; gap: 44px; }
+  .kalenderblatt { flex: none; width: 220px; border-radius: 24px; overflow: hidden; background: var(--creme-hell); color: var(--tinte); text-align: center; }
+  .kalenderblatt .tag { background: var(--gold); font: 700 34px var(--text); padding: 9px 0; letter-spacing: .06em; }
+  .kalenderblatt .zahl { font: 700 112px/1 var(--titel); padding-top: 10px; }
+  .kalenderblatt .monat { font: 700 34px var(--text); color: var(--aubergine); padding: 2px 0 14px; text-transform: uppercase; letter-spacing: .1em; }
+  .wo { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .zeit { font: 700 74px/1 var(--titel); color: var(--gold); }
+  .zeit small { display: block; font: 400 28px var(--text); color: var(--creme); margin-top: 8px; }
+  .ort { font: 700 44px/1.12 var(--titel); }
+  .adresse { font: 400 28px/1.3 var(--text); margin-top: 6px; color: var(--creme); }
 
-  .hinweise { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-  .chip { background: var(--creme-hell); border-radius: 999px; padding: 14px 30px; font: 700 32px var(--text); color: var(--aubergine); border: 2px solid #d9c7ad; }
-  .chip.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+  .hinweise { display: flex; flex-wrap: wrap; gap: 14px; }
+  .chip { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 12px 26px; font: 700 28px var(--text); color: var(--creme-hell); }
+  .chip.gold { background: none; border: 2px solid var(--gold); color: var(--gold); }
 
-  .einladung { margin-top: auto; background: var(--aubergine); color: var(--creme-hell); border-radius: 26px; padding: 28px 40px; font: 700 40px/1.2 var(--titel); text-align: center; }
-  .einladung small { display: block; font: 400 27px/1.35 var(--text); color: var(--creme); margin-top: 10px; }
+  .einladung { margin-top: auto; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 22px 32px; font: 700 36px/1.2 var(--titel); }
+  .einladung small { display: block; font: 400 25px/1.35 var(--text); color: var(--creme); margin-top: 6px; }
 
-  .f-fuss { padding: 30px 64px 38px; display: flex; align-items: center; gap: 22px; font: 700 27px var(--text); color: var(--aubergine); }
-  .f-fuss img { width: 84px; height: 84px; }
-  .f-fuss small { display: block; font-weight: 400; font-size: 22px; }
+  .f-fuss { padding: 22px 64px 30px; display: flex; align-items: center; gap: 20px; font: 700 25px var(--text); }
+  .f-fuss img { width: 72px; height: 72px; }
+  .f-fuss small { display: block; font-weight: 400; font-size: 21px; color: var(--creme); }
 
-  /* Story: freie Streifen oben und unten für die Bedienelemente von Instagram und WhatsApp, alles etwas größer */
-  .folie.story { height: 1920px; padding: 210px 0 230px;
-    background: linear-gradient(var(--aubergine) 0 210px, transparent 210px), radial-gradient(900px 800px at 100% 80%, rgba(225,159,66,.2), transparent 60%), var(--creme); }
-  .folie.story .f-band { padding-top: 30px; padding-bottom: 56px; }
-  .folie.story .f-titel { font-size: 112px; }
-  .folie.story .f-inhalt { padding-top: 70px; gap: 44px; }
-  .folie.story .wann { gap: 40px; }
-  .folie.story .kalenderblatt { width: 360px; }
-  .folie.story .kalenderblatt .zahl { font-size: 190px; }
-  .folie.story .zeit { font-size: 104px; }
-  .folie.story .ort { font-size: 56px; }
-  .folie.story .adresse { font-size: 34px; }
-  .folie.story .einladung { font-size: 46px; }
+  /* Story: Oben 210 und unten 230 Pixel bleiben frei von Text, dort liegen die Bedienelemente von Instagram und WhatsApp */
+  .folie.story { height: 1920px; padding-bottom: 230px; }
+  .folie.story .f-foto { height: 830px; }
+  .folie.story .f-ueber, .folie.story .f-spiel { top: 220px; }
+  .folie.story .f-titel { font-size: 132px; bottom: 30px; }
+  .folie.story .f-titel.lang { font-size: 104px; }
+  .folie.story .f-inhalt { padding-top: 34px; gap: 34px; }
+  .folie.story .kalenderblatt { width: 260px; }
+  .folie.story .kalenderblatt .zahl { font-size: 136px; }
+  .folie.story .kalenderblatt .tag, .folie.story .kalenderblatt .monat { font-size: 40px; }
+  .folie.story .zeit { font-size: 92px; }
+  .folie.story .ort { font-size: 50px; }
+  .folie.story .adresse { font-size: 29px; }
+  .folie.story .chip { font-size: 31px; }
+  .folie.story .einladung { font-size: 42px; padding: 28px 36px; }
+  .folie.story .einladung small { font-size: 28px; }
 
   @media (max-width: 600px) { .leiste { position: static; } .serie { padding: 14px 10px; } }
 </style>
@@ -109,13 +117,15 @@ eleventyExcludeFromCollections: true
   <label>Termin <select id="auswahl">
     {%- for t in termine %}<option value="{{ loop.index0 }}">{{ t.langText }} · {{ t.art }}</option>{% endfor %}
   </select></label>
+  <label>Foto <select id="foto"></select></label>
   {%- endif %}
 </header>
 
 {%- macro inhalt(t, erster) %}
-<div class="f-band">
+<div class="f-foto">
   <div class="f-ueber">{{ "Nächster Termin" if erster else "Termin vormerken" }}</div>
-  <div class="f-titel">{{ t.art }}</div>
+  <div class="f-spiel"></div>
+  <div class="f-titel{% if t.art.length > 15 %} lang{% endif %}">{{ t.art }}</div>
 </div>
 <div class="f-inhalt">
   <div class="wann">
@@ -143,9 +153,15 @@ eleventyExcludeFromCollections: true
 </div>
 {%- endmacro %}
 
+{#- Fotos aus fotos.xlsx (nur freigegebene): alle mit einem Spiel, dazu die Fotos zur Terminart (z. B. Brettspielkloster) #}
+{%- set auswahlFotos = [] %}
+{%- for f in daten.fotos %}{% if f.spielSlug or f.terminArt %}
+{%- set breite = f.breiten | last %}
+{%- set auswahlFotos = (auswahlFotos.push({ d: f.datei, n: f.titel or f.datei, s: f.spielSlug, a: f.terminArt, u: ("/assets/fotos/" + f.datei + "-" + breite + ".webp") | url }), auswahlFotos) %}
+{%- endif %}{% endfor %}
 <main id="serien">
   {%- for t in termine %}
-  <section class="serie" data-nr="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>
+  <section class="serie" data-nr="{{ loop.index0 }}" data-datum="{{ t.datum }}" data-art="{{ t.art | lower }}"{% if not loop.first %} hidden{% endif %}>
     <div class="folie">{{ inhalt(t, loop.first) }}</div>
     <div class="folie story">{{ inhalt(t, loop.first) }}</div>
   </section>
@@ -179,6 +195,26 @@ eleventyExcludeFromCollections: true
     });
   });
 
+  // ---------- Foto je Termin: wechselt von selbst mit dem Datum, lässt sich oben aber auch aussuchen ----------
+  var FOTOS = {{ auswahlFotos | jsonSicher | safe }};
+  var fotoWahl = document.getElementById("foto");
+  FOTOS.forEach(function (f, i) { fotoWahl.add(new Option(f.n, i)); });
+  function vorschlag(serie) {
+    var woche = Math.floor(Date.parse(serie.dataset.datum) / 6048e5);
+    var passend = FOTOS.filter(function (f) { return f.a && f.a === serie.dataset.art; });
+    // Everdell ist schon das Titelbild der Spieletreffs in der Region
+    if (!passend.length) passend = FOTOS.filter(function (f) { return f.s && f.d !== "everdell"; });
+    return passend.length ? FOTOS.indexOf(passend[woche % passend.length]) : -1;
+  }
+  function setzeFoto(serie, nr) {
+    var f = FOTOS[nr];
+    if (!f) return;
+    serie.dataset.foto = nr;
+    serie.querySelectorAll(".f-foto").forEach(function (el) { el.style.backgroundImage = 'url("' + f.u + '")'; });
+    serie.querySelectorAll(".f-spiel").forEach(function (el) { el.textContent = f.s ? f.n : ""; });
+  }
+  fotoWahl.addEventListener("change", function () { setzeFoto(serien[auswahl.value], fotoWahl.value); });
+
   function skaliere() {
     var breite = Math.min(window.innerWidth - 40, 400);
     document.documentElement.style.setProperty("--s", (breite / 1080).toFixed(4));
@@ -187,6 +223,8 @@ eleventyExcludeFromCollections: true
     if (!serien[nr]) nr = 0;
     auswahl.value = String(nr);
     serien.forEach(function (s, i) { s.hidden = i !== Number(nr); });
+    if (serien[nr].dataset.foto === undefined) setzeFoto(serien[nr], vorschlag(serien[nr]));
+    fotoWahl.value = serien[nr].dataset.foto;
   }
 
   // ---------- Bilder erzeugen ----------
@@ -207,7 +245,7 @@ eleventyExcludeFromCollections: true
     folie.setAttribute("data-jetzt", "");
     try {
       var leinwand = await html2canvas(folie, {
-        width: 1080, height: story ? 1920 : 1350, scale: 1, useCORS: true, backgroundColor: "#efdec6", logging: false,
+        width: 1080, height: story ? 1920 : 1350, scale: 1, useCORS: true, backgroundColor: "#2b2530", logging: false,
         onclone: function (doc) { doc.querySelector(".folie[data-jetzt]").style.transform = "none"; },
       });
     } finally { folie.removeAttribute("data-jetzt"); }

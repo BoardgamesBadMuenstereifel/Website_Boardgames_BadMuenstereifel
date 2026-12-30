@@ -10,8 +10,10 @@ eleventyExcludeFromCollections: true
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Social Media Center</title>
 <link rel="icon" href="{{ '/assets/logo/favicon-32.png' | url }}" type="image/png" sizes="32x32">
-{#- Versteckte Seite (nicht verlinkt, nicht in der Sitemap): alle Seiten mit Bildern zum Teilen an einem Ort.
-    Bewertungen je Spiel, Monatsrückblick je Monat (Übersicht und Instagram-Bilder), Spieletreffs in der Region. #}
+{#- Versteckte Seite (nicht verlinkt, nicht in der Sitemap): alle Beiträge zum Teilen, aufgebaut wie ein Instagram-Profil.
+    Jeder Inhalt kommt genau einmal vor. Welcher Termin, Monat, welche Liste oder welches Spiel, wählt man im geöffneten Beitrag.
+    Die Vorschauen sind die echten Bilderseiten in kleinen Rahmen (iframes), es gibt also keine zweite Fassung der Bilder zu pflegen.
+    Herunterladen und Teilen lösen die Knöpfe der jeweiligen Bilderseite aus. #}
 <style>
   @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
   @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
@@ -21,151 +23,320 @@ eleventyExcludeFromCollections: true
   @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
   :root {
     --creme: #efdec6; --creme-hell: #f8f0e2; --aubergine: #514859; --aubergine-dunkel: #3b3342; --tinte: #2b2530;
-    --gold: #e19f42; --petrol: #21444c;
+    --gold: #e19f42; --petrol: #21444c; --linie: rgba(255,255,255,.13);
     --titel: "Fraunces", Georgia, serif; --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: var(--text); color: var(--creme-hell); min-height: 100vh; line-height: 1.45;
-    background: radial-gradient(1100px 500px at 0% -10%, rgba(225,159,66,.14), transparent 60%), var(--aubergine-dunkel); }
+  body { font-family: var(--text); color: var(--creme-hell); background: var(--tinte); min-height: 100vh; line-height: 1.4; }
+  body.offen { overflow: hidden; }
   a { color: inherit; }
-  a:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; border-radius: 8px; }
-  .seite { max-width: 72rem; margin: 0 auto; padding: 28px 16px 48px; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
-  header img { width: 56px; height: 56px; }
-  h1 { font: 700 clamp(26px, 5vw, 36px)/1.1 var(--titel); }
-  header p { color: var(--creme); font-size: 15px; }
-  h2 { font: 700 22px var(--titel); margin: 34px 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  h2 small { font: 400 14px var(--text); color: var(--creme); }
-  .info { color: var(--creme); font-size: 15px; margin-bottom: 14px; max-width: 46rem; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+  .seite { max-width: 62rem; margin: 0 auto; padding: 30px 20px 60px; }
 
-  .gitter { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-  .kachel { display: flex; gap: 14px; align-items: center; text-decoration: none; background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px; transition: background .15s, transform .15s; }
-  .kachel:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
-  .kachel .bild { flex: none; width: 58px; height: 72px; border-radius: 6px; background: var(--aubergine) center / cover no-repeat;
-    display: grid; place-items: center; font: 700 26px var(--titel); color: var(--gold); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
-  .kachel b { display: block; font-size: 16px; }
-  .kachel span { font-size: 14px; color: var(--creme); }
-  .kachel .pfeil { margin-left: auto; color: var(--gold); font-size: 20px; }
-
-  .gross { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
-  .gross .kachel { padding: 18px; }
-  .gross .bild { width: 64px; height: 80px; font-size: 30px; background: linear-gradient(160deg, var(--petrol), var(--aubergine)); }
-
-  .monate { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-  .monat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px; }
-  .monat b { display: block; font: 700 18px var(--titel); margin-bottom: 8px; }
-  .knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
-  .knopf { font: 700 14px var(--text); text-decoration: none; color: var(--creme-hell); background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 7px 14px; }
-  .knopf:hover { background: rgba(255,255,255,.16); }
-  .knopf.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+  /* Profilkopf */
+  .profil { display: flex; align-items: center; gap: 28px; }
+  .profil img { width: 116px; height: 116px; border-radius: 50%; padding: 5px; border: 4px solid var(--gold); flex: none; }
+  h1 { font: 700 clamp(26px, 5vw, 38px)/1.1 var(--titel); }
+  .profil p { color: var(--creme); margin-top: 4px; }
+  .konten { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px; border-radius: 10px; font-weight: 700; font-size: 15px;
+    text-decoration: none; background: rgba(255,255,255,.1); }
+  .knopf:hover { background: rgba(255,255,255,.18); }
+  .knopf.gold { background: var(--gold); color: var(--tinte); }
   .knopf.gold:hover { background: #eab05d; }
-  footer { margin-top: 44px; font-size: 13px; color: var(--creme); opacity: .8; }
+  .knopf:disabled { opacity: .55; cursor: wait; }
+
+  h2 { font: 700 24px var(--titel); margin: 32px 0 14px; }
+  /* Vorschau: Rahmen in fester Größe (432 × 540), passend verkleinert */
+  .vorschau { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--aubergine-dunkel); }
+  .vorschau.hoch { aspect-ratio: 9 / 16; }
+  .vorschau iframe { position: absolute; left: 0; top: 0; width: 432px; height: 540px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .vorschau.hoch iframe { height: 768px; }
+  .vorschau.da iframe { opacity: 1; }
+  .vorschau:not(.da)::after { content: "Wird geladen …"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--creme); font-size: 14px; }
+
+  /* Der Beitrag, der gerade am besten passt, steht groß oben */
+  .jetzt { display: grid; grid-template-columns: minmax(0, 24rem) 1fr; gap: 36px; align-items: center; margin-top: 30px; padding: 22px; border-radius: 20px; background: var(--aubergine-dunkel); border: 1px solid var(--linie); }
+  .jetzt .vorschau { border-radius: 12px; }
+  .jetzt h2 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.08; margin: 14px 0 6px; }
+  .jetzt p { color: var(--creme); font-size: 18px; }
+  .jetzt .marke { display: inline-block; background: var(--gold); color: var(--tinte); border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 15px; }
+  .jetzt .tun { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .jetzt .tun .knopf { min-height: 48px; font-size: 16px; }
+
+  /* Raster */
+  .raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 14px; }
+  .post { display: block; text-align: left; text-decoration: none; border-radius: 12px; }
+  .post .vorschau { border-radius: 12px; }
+  .post b { display: block; font-size: 17px; line-height: 1.25; margin-top: 10px; }
+  .post small { display: block; font-size: 14px; color: var(--creme); }
+  .post:hover .vorschau, .jetzt button:hover .vorschau { filter: brightness(1.12); }
+  footer { margin-top: 44px; font-size: 13px; color: var(--creme); }
+
+  /* Betrachter */
+  .betrachter { position: fixed; inset: 0; z-index: 10; background: rgba(20,16,23,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 14px; }
+  .bt-kopf { display: flex; align-items: center; gap: 12px; width: min(100%, 520px); }
+  .bt-kopf b { font: 700 20px/1.2 var(--titel); margin-right: auto; }
+  .bt-mitte { display: flex; align-items: center; gap: 12px; }
+  .bt-bild { width: min(calc(100vw - 28px), calc((100vh - 280px) * .8), 520px); }
+  .bt-bild.hoch { width: min(calc(100vw - 28px), calc((100vh - 280px) * .5625), 440px); }
+  .bt-bild .vorschau { border-radius: 10px; }
+  .pfeil { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.14); font-size: 26px; line-height: 1; flex: none; }
+  .pfeil:hover { background: rgba(255,255,255,.26); }
+  .pfeil:disabled { opacity: .25; cursor: default; }
+  .bt-fuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .bt-wahl { width: min(100%, 520px); min-height: 42px; border-radius: 10px; border: 1px solid var(--linie); background: var(--aubergine-dunkel); color: var(--creme-hell); font: 700 16px var(--text); padding: 0 12px; }
+  .bt-zahl { white-space: nowrap; color: var(--creme); font-size: 14px; }
+
+  @media (max-width: 700px) {
+    .seite { padding: 20px 12px 48px; }
+    .profil { gap: 16px; align-items: flex-start; }
+    .profil img { width: 78px; height: 78px; border-width: 3px; padding: 3px; }
+    .jetzt { grid-template-columns: 1fr; gap: 18px; padding: 14px; margin-top: 22px; }
+    .jetzt .tun .knopf { flex: 1; }
+    .raster { grid-template-columns: repeat(2, 1fr); gap: 18px 10px; }
+    .bt-mitte { position: relative; }
+    .bt-mitte .pfeil { position: absolute; z-index: 2; background: rgba(43,37,48,.8); }
+    #bt-zurueck { left: 6px; } #bt-vor { right: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
+{#- Beiträge aus den Daten: die nächsten Termine und alle Bewertungen. Monate und Jahre mit Partien für die Rückblicke. #}
+{%- set termine = [] %}{% for t in daten.termine %}{% if loop.index0 < 8 %}{% set termine = (termine.push({ datum: t.datum, art: t.art, text: t.langText }), termine) %}{% endif %}{% endfor %}
+{%- set bewertungen = [] %}{% for f in daten.fokus %}{% set bewertungen = (bewertungen.push({ slug: f.spiel.slug, name: f.spiel.name, note: f.schnitt }), bewertungen) %}{% endfor %}
+{%- set monate = [] %}{% for p in daten.partien %}{% set m = p.datum.slice(0, 7) %}{% if m not in monate %}{% set monate = (monate.push(m), monate) %}{% endif %}{% endfor %}
 <div class="seite">
-  <header>
-    <img src="{{ '/assets/logo/logo-112.webp' | url }}" alt="">
+  <header class="profil">
+    <img src="{{ '/assets/logo/logo-256.webp' | url }}" alt="">
     <div>
       <h1>Social Media Center</h1>
-      <p>Alle Bilder zum Teilen an einem Ort – für Instagram, Facebook und WhatsApp.</p>
+      <p>{{ verein.name }}: fertige Beiträge und Storys zum Posten</p>
+      <div class="konten">
+        <a class="knopf" href="{{ verein.instagram }}" target="_blank" rel="noopener">Instagram öffnen</a>
+        <a class="knopf" href="{{ verein.facebook }}" target="_blank" rel="noopener">Facebook öffnen</a>
+      </div>
     </div>
   </header>
 
-  <h2>Auf einen Blick</h2>
-  <div class="gross">
-    <a class="kachel" href="{{ '/termine/bilder/' | url }}">
-      <div class="bild">🎲</div>
-      <div><b>Nächster Termin</b><span>{% if daten.termine.length %}{{ daten.termine[0].langText }} · {{ daten.termine[0].art }}{% else %}Gerade keine Termine{% endif %} – als Bild und Story</span></div><span class="pfeil">›</span>
-    </a>
-    <a class="kachel" href="{{ '/spiele/bewertungen/bilder/' | url }}">
-      <div class="bild">★</div>
-      <div><b>Bewertungen</b><span>Je Spiel zwei Hochkant-Bilder (1080 × 1350)</span></div><span class="pfeil">›</span>
-    </a>
-    <a class="kachel" href="{{ '/spiele/top10/bilder/' | url }}">
-      <div class="bild">🏆</div>
-      <div><b>Top 10 und Trends</b><span>Hotlist, 12 Monate, Hall of Fame – je mit Trend und Story</span></div><span class="pfeil">›</span>
-    </a>
-    <a class="kachel" id="monat-aktuell" href="{{ '/monatsrueckblick/' | url }}">
-      <div class="bild">📅</div>
-      <div><b>Monatsrückblick</b><span>Übersicht für Screenshots und Instagram-Bilder</span></div><span class="pfeil">›</span>
-    </a>
-    <a class="kachel" href="{{ '/jahresrueckblick/' | url }}?von=center#insta">
-      <div class="bild">🎉</div>
-      <div><b>Jahresrückblick</b><span>Alle Spiele des Jahres als Übersicht und Instagram-Bilder</span></div><span class="pfeil">›</span>
-    </a>
-    <a class="kachel" href="{{ '/topliste/' | url }}?von=center">
-      <div class="bild">📊</div>
-      <div><b>Topliste der Jahre</b><span>Meistgespielt je Jahr und Spiele des Quartals (für Screenshots)</span></div><span class="pfeil">›</span>
-    </a>
-    {#- Nur wenn daten/spieletreffs.xlsx da ist: So lässt sich das Center auch ohne die Spieletreff-Seiten veröffentlichen #}
-    {%- if daten.spieletreffs %}
-    <a class="kachel" href="{{ '/spieletreffs/bilder/' | url }}">
-      <div class="bild">📍</div>
-      <div><b>Spieletreffs in der Region</b><span>Titelbild, Karte, Kalender, alle Treffen</span></div><span class="pfeil">›</span>
-    </a>
-    {%- endif %}
-  </div>
+  <section class="jetzt" id="jetzt" aria-label="Als Nächstes posten"></section>
 
-  <h2>Top 10 und Trends <small>je drei Bilder (Top 10, Trend, rausgefallene Spiele) und die Top 10 als Story 9:16</small></h2>
-  <div class="monate">
-    {%- set listen = [
-      ["hotlist", "🔥 Hotlist", "Letzte 3 Monate", "gegenüber dem Stand vor einem Monat"],
-      ["12-monate", "12 Monate", "Letzte 12 Monate", "gegenüber den 12 Monaten davor"],
-      ["hall-of-fame", "👑 Hall of Fame", "Seit " + daten.hallOfFameSeit, "was sich in 12 Monaten getan hat"]
-    ] %}
-    {%- for l in listen %}
-    <div class="monat">
-      <b>{{ l[1] }}</b>
-      <p class="info" style="margin-bottom:10px;font-size:14px">{{ l[2] }} · Trend: {{ l[3] }}</p>
-      <div class="knoepfe"><a class="knopf gold" href="{{ '/spiele/top10/bilder/' | url }}?liste={{ l[0] }}">Top 10 und Trend</a></div>
-    </div>
-    {%- endfor %}
-  </div>
+  <section aria-labelledby="h-alle">
+    <h2 id="h-alle">Weitere Beiträge</h2>
+    <div class="raster" id="raster"></div>
+    <noscript><p><a href="{{ '/termine/bilder/' | url }}">Termine</a>, <a href="{{ '/spiele/top10/bilder/' | url }}">Top 10</a>, <a href="{{ '/spiele/bewertungen/bilder/' | url }}">Bewertungen</a></p></noscript>
+  </section>
 
-  <h2>Monatsrückblick <small>Übersicht (Screenshot bei ca. 1440 × 810) oder Instagram-Bilder</small></h2>
-  <div class="monate" id="monate">
-    <noscript><a class="knopf gold" href="{{ '/monatsrueckblick/' | url }}">Monatsrückblick öffnen</a></noscript>
-  </div>
-
-  <h2>Bewertungen <small>{{ daten.fokus.length }} {{ "Spiel" if daten.fokus.length == 1 else "Spiele, neueste zuerst" }}</small></h2>
-  <p class="info">Ein Klick öffnet die Bilderserie direkt beim Spiel. Dort gibt es zu jedem Bild „Herunterladen“, am Handy auch „Teilen“.</p>
-  <div class="gitter">
-    {%- for f in daten.fokus %}
-    {%- set s = f.spiel %}
-    <a class="kachel" href="{{ '/spiele/bewertungen/bilder/' | url }}?spiel={{ s.slug }}">
-      {%- if s.bgg and s.bgg.cover %}<div class="bild" style="background-image: url('{{ s.bgg.cover | url }}')"></div>
-      {%- else %}<div class="bild">{{ s.name | first | upper }}</div>{% endif %}
-      <div><b>{{ s.name }}</b><span>{% if f.monatText %}{{ f.monatText }}{% endif %}{% if f.schnitt %}{% if f.monatText %} · {% endif %}Note {{ f.schnitt }}{% endif %}</span></div>
-    </a>
-    {%- endfor %}
-  </div>
-
-  <footer>Interne Seite: nicht verlinkt, nicht in der Sitemap, für Suchmaschinen gesperrt. Stand {{ daten.heute }}.</footer>
+  <footer>Interne Seite: nicht verlinkt, nicht in der Sitemap, für Suchmaschinen gesperrt. Stand {{ daten.heute | datumKurz }}.</footer>
 </div>
+
+<div class="betrachter" id="betrachter" role="dialog" aria-modal="true" aria-labelledby="bt-titel" hidden>
+  <div class="bt-kopf"><b id="bt-titel"></b><span class="bt-zahl" id="bt-zahl" aria-live="polite"></span><button class="pfeil" type="button" id="bt-zu" aria-label="Schließen">×</button></div>
+  <select class="bt-wahl" id="bt-wahl" hidden></select>
+  <div class="bt-mitte">
+    <button class="pfeil" type="button" id="bt-zurueck" aria-label="Voriges Bild">‹</button>
+    <div class="bt-bild" id="bt-bild"></div>
+    <button class="pfeil" type="button" id="bt-vor" aria-label="Nächstes Bild">›</button>
+  </div>
+  <div class="bt-fuss">
+    <button class="knopf gold" type="button" id="bt-laden">Herunterladen</button>
+    <button class="knopf" type="button" id="bt-teilen" hidden>Teilen</button>
+    <button class="knopf" type="button" id="bt-form" hidden></button>
+    <a class="knopf" id="bt-seite"></a>
+  </div>
+</div>
+
 <script>
-  // Monatsrückblick: die letzten sechs Monate (der laufende zuerst), jeweils Übersicht und Instagram-Bilder
-  (function () {
-    var basis = "{{ '/monatsrueckblick/' | url }}";
-    var namen = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-    var ziel = document.getElementById("monate");
-    var d = new Date();
-    for (var i = 0; i < 6; i++) {
-      var m = new Date(d.getFullYear(), d.getMonth() - i, 1);
-      var k = m.getFullYear() + "-" + String(m.getMonth() + 1).padStart(2, "0");
-      var box = document.createElement("div");
-      box.className = "monat";
-      box.innerHTML = "<b>" + namen[m.getMonth()] + " " + m.getFullYear() + (i === 0 ? " <small style='font:400 13px var(--text);color:var(--creme)'>(läuft noch)</small>" : "") + "</b>" +
-        "<div class='knoepfe'><a class='knopf' href='" + basis + "?von=center#" + k + "'>Übersicht</a>" +
-        "<a class='knopf gold' href='" + basis + "?von=center#" + k + "/insta'>Instagram-Bilder</a></div>";
-      ziel.append(box);
+(function () {
+  "use strict";
+  var WURZEL = "{{ '/' | url }}", LOGO = "{{ '/assets/logo/logo-112.webp' | url }}";
+  var TERMINE = {{ termine | jsonSicher | safe }}, BEWERTUNGEN = {{ bewertungen | jsonSicher | safe }}, MONATE = {{ monate | sort | jsonSicher | safe }};
+  var SPIELETREFFS = {{ "true" if daten.spieletreffs else "false" }};
+  var NAMEN = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, klasse, text) { var e = document.createElement(tag); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; }
+
+  // ---------- Welche Beiträge gibt es? ----------
+  // Je Thema ein Eintrag. wahl: die Varianten zum Umschalten im geöffneten Beitrag, start: welche zuerst erscheint
+  var jetzt = new Date(), tag = jetzt.getDate(), monat = jetzt.getMonth(), heute = Date.UTC(jetzt.getFullYear(), monat, tag);
+  var monatsKey = function (zurueck) { var d = new Date(jetzt.getFullYear(), monat - zurueck, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  var monatsName = function (k) { return NAMEN[Number(k.slice(5)) - 1] + " " + k.slice(0, 4); };
+  var posts = [];
+  // rang: je kleiner, desto weiter vorn. Der erste steht groß oben, grund sagt dort, warum.
+  function dazu(p) { if (p.wahl.length) { p.start = Math.max(0, p.start || 0); posts.push(p); } }
+
+  var tage = TERMINE.length ? Math.round((Date.parse(TERMINE[0].datum) - heute) / 864e5) : 0;
+  dazu({ titel: "Nächster Termin", story: true, frage: "Welcher Termin?", mehr: "Anderes Foto", rang: tage <= 7 ? 0 : 3,
+    grund: tage <= 0 ? "Heute ist es so weit" : tage === 1 ? "Morgen ist es so weit" : "In " + tage + " Tagen",
+    wahl: TERMINE.map(function (t, i) { return { name: t.text + " · " + t.art, url: "termine/bilder/?termin=" + i }; }) });
+
+  // Der letzte abgeschlossene Monat, ab dem 28. schon der laufende
+  var k = monatsKey(tag >= 28 ? 0 : 1), monate = MONATE.slice().reverse();
+  dazu({ titel: "Monatsrückblick", frage: "Welcher Monat?", rang: tag <= 10 || tag >= 28 ? 2 : 5, grund: "Der " + NAMEN[Number(k.slice(5)) - 1] + " im Rückblick",
+    start: monate.indexOf(k), wahl: monate.map(function (m) { return { name: monatsName(m) + (m === monatsKey(0) ? " (läuft noch)" : ""), url: "monatsrueckblick/?von=center#" + m + "/insta" }; }) });
+
+  // Jahresrückblick: bis Juni das alte Jahr, danach das laufende
+  var jahre = MONATE.map(function (m) { return m.slice(0, 4); }).filter(function (j, i, a) { return a.indexOf(j) === i; }).reverse();
+  var jahreswechsel = (monat === 11 && tag >= 15) || (monat === 0 && tag <= 15);
+  dazu({ titel: "Jahresrückblick", frage: "Welches Jahr?", rang: jahreswechsel ? 1 : 6, grund: monat === 0 ? "Rückblick auf das alte Jahr" : "Das Jahr geht zu Ende",
+    start: jahre.indexOf(String(jetzt.getFullYear() - (monat < 6 ? 1 : 0))),
+    wahl: jahre.map(function (j) { return { name: "Unser Spielejahr " + j, url: "jahresrueckblick/?von=center#" + j + "/insta" }; }) });
+
+  dazu({ titel: "Top 10 und Trends", story: true, frage: "Welche Liste?", rang: 4, grund: "Passt immer", wahl: [
+    { name: "Hotlist, letzte 3 Monate", url: "spiele/top10/bilder/?liste=hotlist" },
+    { name: "Letzte 12 Monate", url: "spiele/top10/bilder/?liste=12-monate" },
+    { name: "Hall of Fame, seit {{ daten.hallOfFameSeit }}", url: "spiele/top10/bilder/?liste=hall-of-fame" }] });
+  dazu({ titel: "Bewertungen", frage: "Welches Spiel?", rang: 7, grund: "Unsere neueste Bewertung",
+    wahl: BEWERTUNGEN.map(function (b) { return { name: b.name + (b.note ? ", Note " + b.note : ""), url: "spiele/bewertungen/bilder/?spiel=" + b.slug }; }) });
+  if (SPIELETREFFS) dazu({ titel: "Spieletreffs in der Region", rang: 8, grund: "Passt immer", wahl: [{ name: "Karte, Kalender und alle Treffs", url: "spieletreffs/bilder/" }] });
+  if (MONATE.length) dazu({ titel: "Topliste der Jahre", seite: true, rang: 9, wahl: [{ name: "Ganze Seite für Screenshots", url: "topliste/?von=center" }] });
+  posts.sort(function (a, b) { return a.rang - b.rang; });
+
+  // ---------- Vorschau: Bilderseite in einem Rahmen, darin nur ein Bild sichtbar ----------
+  var warteschlange = [], laufend = 0;
+  function weiter() { while (laufend < 2 && warteschlange.length) { laufend++; warteschlange.shift()(); } }
+  var skalierer = new ResizeObserver(function (l) { l.forEach(function (x) { var f = x.target.querySelector("iframe"); if (f) f.style.transform = "scale(" + x.contentRect.width / f.offsetWidth + ")"; }); });
+  function bilder(rahmen, hoch) {
+    return Array.prototype.filter.call(rahmen.contentDocument.querySelectorAll(".folie-rahmen"), function (r) {
+      return !r.closest("[hidden]") && r.classList.contains("hoch") === !!hoch;
+    });
+  }
+  function zeigeBild(rahmen, nr, hoch) {
+    var d = rahmen.contentDocument;
+    d.documentElement.style.setProperty("--s", ".4", "important");
+    d.querySelectorAll(".folie-rahmen").forEach(function (r) { r.style.cssText = "visibility:hidden"; });
+    var r = bilder(rahmen, hoch)[nr];
+    if (r) r.style.cssText = "position:fixed;left:0;top:0;z-index:9999;border-radius:0;box-shadow:none;--s:.4;width:432px;height:" + (hoch ? 768 : 540) + "px";
+  }
+  // Startet sofort (vorrang) oder erst, wenn die Vorschau ins Bild kommt, höchstens zwei gleichzeitig
+  function vorschau(p, nr, hoch, vorrang, fertig) {
+    var kasten = el("span", "vorschau" + (hoch ? " hoch" : ""));
+    var rahmen = el("iframe");
+    rahmen.title = "Vorschau: " + p.titel; rahmen.tabIndex = -1; rahmen.setAttribute("aria-hidden", "true"); rahmen.allow = "web-share";
+    if (p.seite) rahmen.style.cssText = "width:1080px;height:1350px"; // ganze Seite statt eines Bildes
+    kasten.appendChild(rahmen); skalierer.observe(kasten);
+    var lade = function () {
+      var schluss = function () { if (!vorrang) { laufend--; weiter(); } };
+      if (!kasten.isConnected) return schluss();
+      rahmen.addEventListener("load", function () {
+        var versuche = 0;
+        (function pruefe() {
+          if (!rahmen.contentDocument) return schluss();
+          if (p.seite) { rahmen.contentDocument.documentElement.style.overflow = "hidden"; kasten.classList.add("da"); return schluss(); }
+          if (!bilder(rahmen, hoch).length && versuche++ < 40) return setTimeout(pruefe, 100);
+          var s = rahmen.contentDocument.createElement("style");
+          s.textContent = "html,body{overflow:hidden!important;background:#2b2530!important}.leiste,.insta-leiste,.hinweis{visibility:hidden}";
+          rahmen.contentDocument.head.appendChild(s);
+          rahmen.contentDocument.fonts.ready.then(function () { zeigeBild(rahmen, 0, hoch); kasten.classList.add("da"); if (fertig) fertig(rahmen); schluss(); });
+        })();
+      }, { once: true });
+      rahmen.src = WURZEL + p.wahl[nr].url;
+    };
+    if (vorrang) setTimeout(lade, 0);
+    else {
+      var sicht = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { sicht.disconnect(); warteschlange.push(lade); weiter(); } }, { rootMargin: "200px" });
+      sicht.observe(kasten);
     }
-    // Die große Kachel führt zum zuletzt abgeschlossenen Monat
-    var v = new Date(d.getFullYear(), d.getMonth() - 1, 1);
-    document.getElementById("monat-aktuell").href = basis + "?von=center#" + v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0") + "/insta";
-  })();
+    kasten.rahmen = rahmen;
+    return kasten;
+  }
+
+  // Drückt den Knopf der Bilderseite und zeigt deren Stand („Wird erstellt …“) am eigenen Knopf.
+  // Wird der Beitrag vorher geschlossen oder gewechselt, ist der Knopf sofort wieder frei.
+  var arbeitet = null;
+  function druecke(eigener, fremder) {
+    if (!fremder || arbeitet) return;
+    var text = eigener.textContent, dieser = offen;
+    fremder.click();
+    arbeitet = eigener; eigener.disabled = true; eigener.textContent = "Wird erstellt …";
+    var uhr = setInterval(function () {
+      if (offen === dieser && fremder.disabled) return;
+      clearInterval(uhr); arbeitet = null; eigener.disabled = false; eigener.textContent = text;
+      if (offen) stand();
+    }, 100);
+  }
+  var knopfIm = function (rahmen, nr, hoch, art) { var b = bilder(rahmen, hoch)[nr]; return b && b.closest(".folie-platz").querySelector("[data-" + art + "]"); };
+
+  // ---------- Betrachter ----------
+  var offen = null;
+  function oeffne(p, variante, hoch, ausloeser) {
+    offen = { p: p, variante: variante, hoch: !!hoch, nr: 0, anzahl: 0, rahmen: null, ausloeser: ausloeser || (offen && offen.ausloeser) };
+    var dieser = offen;
+    $("bt-titel").textContent = p.titel;
+    $("bt-wahl").hidden = p.wahl.length < 2; $("bt-wahl").setAttribute("aria-label", p.frage || "");
+    $("bt-wahl").replaceChildren.apply($("bt-wahl"), p.wahl.map(function (w, i) { return new Option(w.name, i, false, i === variante); }));
+    $("bt-form").hidden = !p.story; $("bt-form").textContent = hoch ? "Als Beitrag" : "Als Story";
+    $("bt-seite").textContent = p.mehr || "Alle Bilder"; $("bt-seite").href = WURZEL + p.wahl[variante].url;
+    $("bt-teilen").hidden = true;
+    $("bt-bild").className = "bt-bild" + (hoch ? " hoch" : "");
+    $("bt-bild").replaceChildren(vorschau(p, variante, hoch, true, function (rahmen) {
+      if (offen !== dieser) return;
+      offen.rahmen = rahmen; offen.anzahl = bilder(rahmen, hoch).length; stand();
+    }));
+    $("betrachter").hidden = false; document.body.classList.add("offen"); stand();
+    if (!$("betrachter").contains(document.activeElement)) $("bt-zu").focus();
+  }
+  function stand() {
+    var o = offen;
+    $("bt-zahl").textContent = o.anzahl > 1 ? (o.nr + 1) + " von " + o.anzahl : "";
+    $("bt-zurueck").disabled = o.nr === 0; $("bt-vor").disabled = o.nr >= o.anzahl - 1;
+    $("bt-zurueck").hidden = $("bt-vor").hidden = o.anzahl < 2;
+    $("bt-laden").disabled = !o.rahmen || arbeitet === $("bt-laden");
+    if (o.rahmen) $("bt-teilen").hidden = !knopfIm(o.rahmen, o.nr, o.hoch, "teilen");
+  }
+  function blaettere(schritt) {
+    if (!offen || !offen.rahmen || !bilder(offen.rahmen, offen.hoch)[offen.nr + schritt]) return;
+    offen.nr += schritt; zeigeBild(offen.rahmen, offen.nr, offen.hoch); stand();
+  }
+  function schliesse() {
+    $("betrachter").hidden = true; document.body.classList.remove("offen"); $("bt-bild").replaceChildren();
+    var a = offen && offen.ausloeser; offen = null; if (a) a.focus();
+  }
+  $("bt-zu").addEventListener("click", schliesse);
+  $("betrachter").addEventListener("click", function (e) { if (e.target === e.currentTarget) schliesse(); });
+  $("bt-zurueck").addEventListener("click", function () { blaettere(-1); });
+  $("bt-vor").addEventListener("click", function () { blaettere(1); });
+  $("bt-form").addEventListener("click", function () { oeffne(offen.p, offen.variante, !offen.hoch); });
+  $("bt-wahl").addEventListener("change", function (e) { oeffne(offen.p, Number(e.target.value), offen.hoch); });
+  $("bt-laden").addEventListener("click", function (e) { druecke(e.currentTarget, knopfIm(offen.rahmen, offen.nr, offen.hoch, "speichern")); });
+  $("bt-teilen").addEventListener("click", function (e) { druecke(e.currentTarget, knopfIm(offen.rahmen, offen.nr, offen.hoch, "teilen")); });
+  var wischX = null;
+  $("bt-bild").addEventListener("touchstart", function (e) { wischX = e.touches[0].clientX; }, { passive: true });
+  $("bt-bild").addEventListener("touchend", function (e) { var d = e.changedTouches[0].clientX - wischX; if (Math.abs(d) > 40) blaettere(d < 0 ? 1 : -1); });
+  document.addEventListener("keydown", function (e) {
+    if (!offen) return;
+    if (e.key === "Escape") schliesse();
+    if (e.target === $("bt-wahl") && e.key !== "Tab") return; // Pfeiltasten gehören dort der Auswahl
+    if (e.key === "ArrowRight") blaettere(1);
+    if (e.key === "ArrowLeft") blaettere(-1);
+    if (e.key === "Tab") { // Fokus bleibt im Betrachter
+      var f = Array.prototype.filter.call($("betrachter").querySelectorAll("button, select, a[href]"), function (x) { return !x.disabled && x.offsetParent; });
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  // ---------- Seite aufbauen: der passendste Beitrag groß, alle anderen im Raster ----------
+  posts.forEach(function (p, i) {
+    if (i === 0) {
+      var bild = el("button"), text = el("div"), tun = el("div", "tun"); bild.type = "button"; bild.setAttribute("aria-label", p.titel + " ansehen");
+      bild.append(vorschau(p, p.start, false, false)); bild.addEventListener("click", function () { oeffne(p, p.start, false, bild); });
+      [["Beitrag ansehen", false]].concat(p.story ? [["Story ansehen", true]] : []).forEach(function (x) {
+        var b = el("button", "knopf" + (x[1] ? "" : " gold"), x[0]); b.type = "button"; b.addEventListener("click", function () { oeffne(p, p.start, x[1], b); }); tun.append(b);
+      });
+      text.append(el("span", "marke", "Jetzt posten: " + p.grund), el("h2", "", p.titel), el("p", "", p.wahl[p.start].name), tun);
+      return $("jetzt").append(bild, text);
+    }
+    var k = el(p.seite ? "a" : "button", "post");
+    if (p.seite) k.href = WURZEL + p.wahl[0].url;
+    else { k.type = "button"; k.addEventListener("click", function () { oeffne(p, p.start, false, k); }); }
+    k.append(vorschau(p, p.start, false, false), el("b", "", p.titel), el("small", "", p.wahl[p.start].name));
+    $("raster").append(k);
+  });
+})();
 </script>
 </body>
 </html>

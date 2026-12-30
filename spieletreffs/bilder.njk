@@ -180,7 +180,7 @@ eleventyExcludeFromCollections: true
   <button class="knopf" type="button" id="alle-teilen" hidden>Alle teilen</button>
   <button class="knopf gold" type="button" id="alle-speichern">Alle herunterladen</button>
 </header>
-<p class="hinweis">Die Bilder entstehen aus den gleichen Daten wie die Seite „Spieletreffs in der Region“. Am besten in dieser Reihenfolge teilen: Titel, Karte, Kalender, Spieletreffen. Beim Herunterladen lädt dein Browser ein Hilfsprogramm von cdnjs.cloudflare.com.</p>
+<p class="hinweis">Die Bilder entstehen aus den gleichen Daten wie die Seite „Spieletreffs in der Region“. Am besten in dieser Reihenfolge teilen: Titel, Karte, Kalender, Spieletreffen.</p>
 <main class="folien" id="folien"></main>
 
 <script type="application/json" id="st-daten">{{ { stand: daten.heute, monate: daten.spieletreffs.monate, clubs: daten.spieletreffs.clubs, kategorien: daten.spieletreffs.benutzteKategorien, karte: daten.spieletreffs.karte } | jsonSicher | safe }}</script>
@@ -396,7 +396,7 @@ eleventyExcludeFromCollections: true
   function ladeH2c() {
     h2cLaden = h2cLaden || new Promise(function (ok, fehler) {
       var s = document.createElement("script");
-      s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+      s.src = "{{ '/assets/html2canvas.min.js' | url }}";
       s.onload = ok; s.onerror = function () { h2cLaden = null; fehler(new Error("html2canvas nicht geladen")); };
       document.head.appendChild(s);
     });

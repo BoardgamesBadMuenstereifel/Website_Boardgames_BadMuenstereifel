@@ -1,0 +1,171 @@
+---
+permalink: /socialmediacenter/
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Social Media Center</title>
+<link rel="icon" href="{{ '/assets/logo/favicon-32.png' | url }}" type="image/png" sizes="32x32">
+{#- Versteckte Seite (nicht verlinkt, nicht in der Sitemap): alle Seiten mit Bildern zum Teilen an einem Ort.
+    Bewertungen je Spiel, Monatsrückblick je Monat (Übersicht und Instagram-Bilder), Spieletreffs in der Region. #}
+<style>
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-400-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-400-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  :root {
+    --creme: #efdec6; --creme-hell: #f8f0e2; --aubergine: #514859; --aubergine-dunkel: #3b3342; --tinte: #2b2530;
+    --gold: #e19f42; --petrol: #21444c;
+    --titel: "Fraunces", Georgia, serif; --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--text); color: var(--creme-hell); min-height: 100vh; line-height: 1.45;
+    background: radial-gradient(1100px 500px at 0% -10%, rgba(225,159,66,.14), transparent 60%), var(--aubergine-dunkel); }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; border-radius: 8px; }
+  .seite { max-width: 72rem; margin: 0 auto; padding: 28px 16px 48px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  header img { width: 56px; height: 56px; }
+  h1 { font: 700 clamp(26px, 5vw, 36px)/1.1 var(--titel); }
+  header p { color: var(--creme); font-size: 15px; }
+  h2 { font: 700 22px var(--titel); margin: 34px 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h2 small { font: 400 14px var(--text); color: var(--creme); }
+  .info { color: var(--creme); font-size: 15px; margin-bottom: 14px; max-width: 46rem; }
+
+  .gitter { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .kachel { display: flex; gap: 14px; align-items: center; text-decoration: none; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px; transition: background .15s, transform .15s; }
+  .kachel:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+  .kachel .bild { flex: none; width: 58px; height: 72px; border-radius: 6px; background: var(--aubergine) center / cover no-repeat;
+    display: grid; place-items: center; font: 700 26px var(--titel); color: var(--gold); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .kachel b { display: block; font-size: 16px; }
+  .kachel span { font-size: 14px; color: var(--creme); }
+  .kachel .pfeil { margin-left: auto; color: var(--gold); font-size: 20px; }
+
+  .gross { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .gross .kachel { padding: 18px; }
+  .gross .bild { width: 64px; height: 80px; font-size: 30px; background: linear-gradient(160deg, var(--petrol), var(--aubergine)); }
+
+  .monate { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .monat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px; }
+  .monat b { display: block; font: 700 18px var(--titel); margin-bottom: 8px; }
+  .knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+  .knopf { font: 700 14px var(--text); text-decoration: none; color: var(--creme-hell); background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 7px 14px; }
+  .knopf:hover { background: rgba(255,255,255,.16); }
+  .knopf.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+  .knopf.gold:hover { background: #eab05d; }
+  footer { margin-top: 44px; font-size: 13px; color: var(--creme); opacity: .8; }
+</style>
+</head>
+<body>
+<div class="seite">
+  <header>
+    <img src="{{ '/assets/logo/logo-112.webp' | url }}" alt="">
+    <div>
+      <h1>Social Media Center</h1>
+      <p>Alle Bilder zum Teilen an einem Ort – für Instagram, Facebook und WhatsApp.</p>
+    </div>
+  </header>
+
+  <h2>Auf einen Blick</h2>
+  <div class="gross">
+    <a class="kachel" href="{{ '/termine/bilder/' | url }}">
+      <div class="bild">🎲</div>
+      <div><b>Nächster Termin</b><span>{% if daten.termine.length %}{{ daten.termine[0].langText }} · {{ daten.termine[0].art }}{% else %}Gerade keine Termine{% endif %} – als Bild und Story</span></div><span class="pfeil">›</span>
+    </a>
+    <a class="kachel" href="{{ '/spiele/bewertungen/bilder/' | url }}">
+      <div class="bild">★</div>
+      <div><b>Bewertungen</b><span>Je Spiel zwei Hochkant-Bilder (1080 × 1350)</span></div><span class="pfeil">›</span>
+    </a>
+    <a class="kachel" href="{{ '/spiele/top10/bilder/' | url }}">
+      <div class="bild">🏆</div>
+      <div><b>Top 10 und Trends</b><span>Hotlist, 12 Monate, Hall of Fame – je mit Trend und Story</span></div><span class="pfeil">›</span>
+    </a>
+    <a class="kachel" id="monat-aktuell" href="{{ '/monatsrueckblick/' | url }}">
+      <div class="bild">📅</div>
+      <div><b>Monatsrückblick</b><span>Übersicht für Screenshots und Instagram-Bilder</span></div><span class="pfeil">›</span>
+    </a>
+    <a class="kachel" href="{{ '/jahresrueckblick/' | url }}?von=center#insta">
+      <div class="bild">🎉</div>
+      <div><b>Jahresrückblick</b><span>Alle Spiele des Jahres als Übersicht und Instagram-Bilder</span></div><span class="pfeil">›</span>
+    </a>
+    <a class="kachel" href="{{ '/topliste/' | url }}?von=center">
+      <div class="bild">📊</div>
+      <div><b>Topliste der Jahre</b><span>Meistgespielt je Jahr und Spiele des Quartals (für Screenshots)</span></div><span class="pfeil">›</span>
+    </a>
+    {#- Nur wenn daten/spieletreffs.xlsx da ist: So lässt sich das Center auch ohne die Spieletreff-Seiten veröffentlichen #}
+    {%- if daten.spieletreffs %}
+    <a class="kachel" href="{{ '/spieletreffs/bilder/' | url }}">
+      <div class="bild">📍</div>
+      <div><b>Spieletreffs in der Region</b><span>Titelbild, Karte, Kalender, alle Treffen</span></div><span class="pfeil">›</span>
+    </a>
+    {%- endif %}
+  </div>
+
+  <h2>Top 10 und Trends <small>je drei Bilder (Top 10, Trend, rausgefallene Spiele) und die Top 10 als Story 9:16</small></h2>
+  <div class="monate">
+    {%- set listen = [
+      ["hotlist", "🔥 Hotlist", "Letzte 3 Monate", "gegenüber dem Stand vor einem Monat"],
+      ["12-monate", "12 Monate", "Letzte 12 Monate", "gegenüber den 12 Monaten davor"],
+      ["hall-of-fame", "👑 Hall of Fame", "Seit " + daten.hallOfFameSeit, "was sich in 12 Monaten getan hat"]
+    ] %}
+    {%- for l in listen %}
+    <div class="monat">
+      <b>{{ l[1] }}</b>
+      <p class="info" style="margin-bottom:10px;font-size:14px">{{ l[2] }} · Trend: {{ l[3] }}</p>
+      <div class="knoepfe"><a class="knopf gold" href="{{ '/spiele/top10/bilder/' | url }}?liste={{ l[0] }}">Top 10 und Trend</a></div>
+    </div>
+    {%- endfor %}
+  </div>
+
+  <h2>Monatsrückblick <small>Übersicht (Screenshot bei ca. 1440 × 810) oder Instagram-Bilder</small></h2>
+  <div class="monate" id="monate">
+    <noscript><a class="knopf gold" href="{{ '/monatsrueckblick/' | url }}">Monatsrückblick öffnen</a></noscript>
+  </div>
+
+  <h2>Bewertungen <small>{{ daten.fokus.length }} {{ "Spiel" if daten.fokus.length == 1 else "Spiele, neueste zuerst" }}</small></h2>
+  <p class="info">Ein Klick öffnet die Bilderserie direkt beim Spiel. Dort gibt es zu jedem Bild „Herunterladen“, am Handy auch „Teilen“.</p>
+  <div class="gitter">
+    {%- for f in daten.fokus %}
+    {%- set s = f.spiel %}
+    <a class="kachel" href="{{ '/spiele/bewertungen/bilder/' | url }}?spiel={{ s.slug }}">
+      {%- if s.bgg and s.bgg.cover %}<div class="bild" style="background-image: url('{{ s.bgg.cover | url }}')"></div>
+      {%- else %}<div class="bild">{{ s.name | first | upper }}</div>{% endif %}
+      <div><b>{{ s.name }}</b><span>{% if f.monatText %}{{ f.monatText }}{% endif %}{% if f.schnitt %}{% if f.monatText %} · {% endif %}Note {{ f.schnitt }}{% endif %}</span></div>
+    </a>
+    {%- endfor %}
+  </div>
+
+  <footer>Interne Seite: nicht verlinkt, nicht in der Sitemap, für Suchmaschinen gesperrt. Stand {{ daten.heute }}.</footer>
+</div>
+<script>
+  // Monatsrückblick: die letzten sechs Monate (der laufende zuerst), jeweils Übersicht und Instagram-Bilder
+  (function () {
+    var basis = "{{ '/monatsrueckblick/' | url }}";
+    var namen = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    var ziel = document.getElementById("monate");
+    var d = new Date();
+    for (var i = 0; i < 6; i++) {
+      var m = new Date(d.getFullYear(), d.getMonth() - i, 1);
+      var k = m.getFullYear() + "-" + String(m.getMonth() + 1).padStart(2, "0");
+      var box = document.createElement("div");
+      box.className = "monat";
+      box.innerHTML = "<b>" + namen[m.getMonth()] + " " + m.getFullYear() + (i === 0 ? " <small style='font:400 13px var(--text);color:var(--creme)'>(läuft noch)</small>" : "") + "</b>" +
+        "<div class='knoepfe'><a class='knopf' href='" + basis + "?von=center#" + k + "'>Übersicht</a>" +
+        "<a class='knopf gold' href='" + basis + "?von=center#" + k + "/insta'>Instagram-Bilder</a></div>";
+      ziel.append(box);
+    }
+    // Die große Kachel führt zum zuletzt abgeschlossenen Monat
+    var v = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+    document.getElementById("monat-aktuell").href = basis + "?von=center#" + v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0") + "/insta";
+  })();
+</script>
+</body>
+</html>

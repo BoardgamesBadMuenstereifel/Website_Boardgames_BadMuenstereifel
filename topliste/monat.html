@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boardgames Monatsrückblick</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
 <style>
+  /* Schriften vom eigenen Webspace (keine Google-Server), beim Website-Bau zeigen die Pfade auf /assets/schriften/ */
+  @font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Fraunces"; font-weight: 800; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-800-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Fraunces"; font-weight: 800; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-ext-800-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
   :root {
     --tinte: #2b2530;
     --aubergine: #514859;
@@ -148,6 +154,9 @@
   .leise:hover { color: var(--gold); }
   .knopf.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
   .knopf:disabled { opacity: .5; cursor: wait; }
+  .knopf[hidden] { display: none; }
+  a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
+  .folie-knoepfe { display: flex; gap: 8px; }
   #insta { display: none; height: 100vh; padding: 14px 24px; flex-direction: column; gap: 14px; }
   body.insta .seite { display: none; }
   body.insta #insta { display: flex; }
@@ -319,13 +328,15 @@
 
 <div id="insta">
   <div class="insta-leiste">
+    <a class="knopf" id="zum-center" hidden>‹ Social Media Center</a>
     <button type="button" class="knopf" id="insta-aus">← Übersicht</button>
     <span id="insta-menue"></span>
     <span class="umschalter" role="group" aria-label="Covergröße">
       <button type="button" class="knopf" data-cover="gross" aria-pressed="true">Große Cover</button>
       <button type="button" class="knopf" data-cover="kompakt" aria-pressed="false">Alles auf 1 Bild</button>
     </span>
-    <button type="button" class="knopf gold" id="alle-speichern">Alle Bilder speichern</button>
+    <button type="button" class="knopf" id="alle-teilen" hidden>Alle teilen</button>
+    <button type="button" class="knopf gold" id="alle-speichern">Alle herunterladen</button>
     <span class="tipp">1080 × 1350 Pixel (4:5), in dieser Reihenfolge als Karussell posten</span>
   </div>
   <div class="folien" id="folien"></div>
@@ -337,6 +348,8 @@ const D = window.MONATE;
 const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const monate = Object.keys(D.monate).sort().reverse();
 const $ = id => document.getElementById(id);
+// Kann das Gerät Bilder teilen (meist nur am Handy)?
+const kannTeilen = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })); } catch (e) { return false; } })();
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function farbton(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
@@ -493,9 +506,10 @@ function baueFolien(k) {
 
   const alle = [...spielFolien, f2, f3];
   anzahlFolien = alle.length;
-  $("alle-speichern").textContent = `Alle ${alle.length} Bilder speichern`;
+  $("alle-speichern").textContent = `Alle ${alle.length} herunterladen`;
   $("folien").innerHTML = alle.map((f, i) => `<div class="folie-platz"><div class="folie-rahmen"><div class="folie" id="folie-${i + 1}">${f.replace("§NR§", i + 1).replace("§VON§", alle.length)}</div></div>`
-    + `<button type="button" class="knopf" data-speichern="${i + 1}">Bild ${i + 1} speichern</button></div>`).join("");
+    + `<div class="folie-knoepfe"><button type="button" class="knopf" data-speichern="${i + 1}">Herunterladen</button>`
+    + (kannTeilen ? `<button type="button" class="knopf" data-teilen="${i + 1}">Teilen</button>` : "") + `</div></div>`).join("");
   document.fonts.ready.then(() => { passeFolienRasterAn(); skaliereFolien(); });
   skaliereFolien();
 }
@@ -557,7 +571,7 @@ let h2cLaden;
 async function speichere(nr) {
   h2cLaden ??= new Promise((ok, fehler) => {
     const s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+    s.src = "../node_modules/html2canvas/dist/html2canvas.min.js";
     s.onload = ok; s.onerror = fehler; document.head.append(s);
   });
   await h2cLaden;
@@ -574,25 +588,42 @@ async function speichere(nr) {
     },
   });
   const blob = await new Promise(ok => leinwand.toBlob(ok, "image/png"));
+  return new File([blob], `monatsrueckblick-${$("monat").value}-${nr}.png`, { type: "image/png" });
+}
+function herunterladen(datei) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `monatsrueckblick-${$("monat").value}-${nr}.png`;
-  a.click();
+  a.href = URL.createObjectURL(datei);
+  a.download = datei.name;
+  document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-async function speichernMitKnopf(knopf, nummern) {
+// Am Handy direkt teilen (z. B. nach Instagram oder WhatsApp), sonst herunterladen – wie auf den anderen Bilderseiten
+async function speichernMitKnopf(knopf, nummern, teilen = false) {
   const text = knopf.textContent;
   knopf.disabled = true; knopf.textContent = "Wird erstellt …";
-  try { for (const nr of nummern) await speichere(nr); }
-  catch (e) { alert("Das Bild konnte nicht erstellt werden. Bitte stattdessen einen Screenshot machen."); console.error(e); }
+  try {
+    const dateien = [];
+    for (const nr of nummern) {
+      const d = await speichere(nr);
+      if (teilen) dateien.push(d); else { herunterladen(d); await new Promise(ok => setTimeout(ok, 350)); }
+    }
+    if (teilen) await navigator.share({ files: dateien, title: "Unser Monatsrückblick" });
+  } catch (e) {
+    if (!e || e.name !== "AbortError") { alert("Das Bild konnte nicht erstellt werden. Bitte stattdessen einen Screenshot machen."); console.error(e); }
+  }
   knopf.disabled = false; knopf.textContent = text;
 }
 $("folien").addEventListener("click", e => {
-  const k = e.target.closest("[data-speichern]");
-  if (k) speichernMitKnopf(k, [Number(k.dataset.speichern)]);
+  const k = e.target.closest("[data-speichern], [data-teilen]");
+  if (k) speichernMitKnopf(k, [Number(k.dataset.speichern || k.dataset.teilen)], k.hasAttribute("data-teilen"));
 });
 let anzahlFolien = 3;
-$("alle-speichern").addEventListener("click", e => speichernMitKnopf(e.currentTarget, Array.from({ length: anzahlFolien }, (_, i) => i + 1)));
+const alleNummern = () => Array.from({ length: anzahlFolien }, (_, i) => i + 1);
+$("alle-speichern").addEventListener("click", e => speichernMitKnopf(e.currentTarget, alleNummern()));
+$("alle-teilen").addEventListener("click", e => speichernMitKnopf(e.currentTarget, alleNummern(), true));
+if (kannTeilen) $("alle-teilen").hidden = false;
+// Rückweg zum Social Media Center nur zeigen, wenn man von dort kommt (die Seite selbst ist öffentlich, das Center nicht verlinkt)
+if (new URLSearchParams(location.search).get("von") === "center") { const z = $("zum-center"); z.href = "../socialmediacenter/"; z.hidden = false; }
 document.querySelector(".umschalter").addEventListener("click", e => {
   const k = e.target.closest("[data-cover]");
   if (!k || k.dataset.cover === coverModus) return;

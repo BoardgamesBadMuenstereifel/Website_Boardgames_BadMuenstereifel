@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boardgames Jahresrückblick</title>
+<style>
+  /* Schriften vom eigenen Webspace (keine Google-Server), beim Website-Bau zeigen die Pfade auf /assets/schriften/ */
+  @font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Fraunces"; font-weight: 800; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-800-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Fraunces"; font-weight: 800; font-display: swap; src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-ext-800-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-024F; }
+  :root {
+    --tinte: #2b2530;
+    --aubergine: #514859;
+    --creme-hell: #f8f0e2;
+    --creme: #efdec6;
+    --gold: #e19f42;
+    --gold-dunkel: #b86f12;
+    --petrol: #2f7f86;
+    --titel: "Fraunces", Georgia, serif;
+    --text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--tinte); height: 100%; }
+  body {
+    color: var(--creme-hell);
+    font-family: var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(225,159,66,.16), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, rgba(33,68,76,.55), transparent 60%),
+      var(--tinte);
+  }
+  .seite { height: 100vh; min-height: 620px; max-width: 1600px; margin: 0 auto; padding: 16px 28px 10px;
+    display: grid; grid-template-rows: auto 1fr auto; gap: 14px; }
+
+  /* Kopf mit Monatswahl */
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .ueber { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  h1 { font-family: var(--titel); font-weight: 800; font-size: clamp(26px, 3vw, 40px); line-height: 1.05; }
+  h1 span { color: var(--gold); }
+  h1 small { font-weight: 600; font-size: .55em; color: var(--creme); }
+  .wahl { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .menue { display: flex; gap: 6px; align-items: center; }
+  .menue button, .menue select { font: 700 15px var(--text); color: var(--creme-hell); background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 9px; height: 36px; cursor: pointer; }
+  .menue button { width: 36px; font-size: 18px; line-height: 1; }
+  .menue button:disabled { opacity: .3; cursor: default; }
+  .menue select { padding: 0 12px; }
+  .menue select option { color: var(--tinte); }
+  .menue :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  header { align-items: center; gap: 16px; }
+  .kopf-rechts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .zahlen { display: flex; gap: 10px; }
+  .zahlen > span { display: flex; flex-direction: column; align-items: center; min-width: 78px; padding: 7px 11px 8px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); border-radius: 12px; }
+  .zahlen b { font: 800 34px/1 var(--titel); color: var(--creme-hell); }
+  .zahlen small { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--creme); }
+  .zahlen .prem { background: var(--gold); border-color: var(--gold); }
+  .zahlen .prem b, .zahlen .prem small { color: var(--tinte); }
+
+  .inhalt { display: grid; grid-template-columns: 1fr 300px; gap: 18px; min-height: 0; }
+  .links { display: grid; grid-template-rows: 1fr; min-height: 0; }
+  h2 { font-family: var(--titel); font-weight: 600; font-size: 18px; color: var(--creme); margin-bottom: 8px; }
+
+  /* Cover */
+  .cover { position: relative; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; display: grid; place-items: center;
+    font: 800 16px var(--titel); color: rgba(255,255,255,.92);
+    background: linear-gradient(135deg, hsl(var(--h) 45% 46%), hsl(calc(var(--h) + 40) 40% 30%));
+    box-shadow: 0 6px 16px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.12); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .anzahl { position: absolute; right: 5px; bottom: 5px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+    background: var(--tinte); color: var(--creme-hell); border: 2px solid var(--creme-hell);
+    font: 800 13px/22px var(--titel); text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .premiere { position: absolute; left: 0; top: 7px; padding: 2px 7px 2px 6px; border-radius: 0 6px 6px 0;
+    background: var(--gold); color: var(--tinte); font: 700 10px var(--text); letter-spacing: .06em; text-transform: uppercase;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+
+  /* Top 3 */
+  .top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .platz { display: grid; grid-template-columns: var(--gross, 128px) 1fr; gap: 14px; align-items: center;
+    background: var(--creme-hell); color: var(--tinte); border-radius: 14px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .platz .cover { font-size: 26px; }
+  .platz .anzahl { width: auto; height: 30px; font-size: 15px; line-height: 26px; border-radius: 15px; min-width: 30px; }
+  .platz .premiere { font-size: 11px; top: 9px; }
+  .rang { font: 800 34px/1 var(--titel); color: var(--tinte); }
+  /* Treppchen: Platz 1 in der Mitte und am höchsten, Gold, Silber, Bronze */
+  .top { align-items: end; grid-template-columns: 1fr 1.12fr 1fr; }
+  .platz.p1 { order: 2; --gross: 150px; padding: 22px 14px; background: linear-gradient(150deg, #fbe3a0, #e8b54a 55%, #c98a1e); }
+  .platz.p2 { order: 1; padding: 14px 12px; background: linear-gradient(150deg, #f4f5f7, #c9ced5 55%, #9aa2ac); }
+  .platz.p3 { order: 3; --gross: 116px; background: linear-gradient(150deg, #f3c9a2, #cf8c57 55%, #a3612f); }
+  .platz.p1 .rang { font-size: 42px; }
+  .platz.p1 .name { font-size: 21px; }
+  .platz .premiere { box-shadow: 0 0 0 1.5px var(--tinte), 0 2px 6px rgba(0,0,0,.35); }
+  .platz .name { font-weight: 700; font-size: 19px; line-height: 1.15; margin: 4px 0 8px; hyphens: auto; }
+  .platz .wert b { font-family: var(--titel); font-size: 22px; }
+  .platz .wert span { display: block; font-size: 13px; color: rgba(43,37,48,.78); }
+
+  /* Alle weiteren */
+  .weitere { min-height: 0; display: flex; flex-direction: column; }
+  .raster { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--spalten, 10), var(--kachel, 90px));
+    gap: var(--abstand, 12px); align-content: start; }
+  .kachel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .kachel .name { font-size: var(--schrift, 12px); font-weight: 700; line-height: 1.15; text-align: center; color: var(--creme);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .raster.klein .anzahl { min-width: 20px; height: 20px; font-size: 11px; line-height: 16px; right: 3px; bottom: 3px; padding: 0 4px; }
+  .raster.klein .premiere { font-size: 8px; top: 4px; padding: 1px 5px 1px 4px; }
+  .leer { color: rgba(239,222,198,.6); font-size: 15px; }
+  /* Ganzes Jahr: sehr viele kleine Cover, Namen nur im Tooltip, Premiere als goldener Rahmen statt Schild */
+  .raster.winzig .kachel .name { display: none; }
+  .raster.winzig .cover { border-radius: 5px; }
+  .raster.winzig .premiere { inset: 0; padding: 0; border-radius: 5px; background: none; font-size: 0; box-shadow: inset 0 0 0 3px var(--gold); }
+  .raster.winzig .anzahl { min-width: 17px; height: 17px; padding: 0 3px; right: 2px; bottom: 2px; border-width: 1.5px; font-size: 10px; line-height: 14px; }
+  .legende-mini { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; font: 700 13px var(--text); color: var(--creme); }
+  .legende-mini[hidden] { display: none; }
+  .legende-mini i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 2.5px var(--gold); }
+
+  /* Seitenleiste */
+  aside { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+  aside h2 { font-size: 16px; margin-bottom: 4px; }
+  aside ol { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  aside li { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font-size: 14px; line-height: 1.2; }
+  aside li span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  aside li b { font-family: var(--titel); color: var(--creme); font-size: 14px; }
+  .balken { grid-column: 1 / -1; height: 5px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .balken i { display: block; height: 100%; border-radius: 4px; background: var(--gold); }
+  .mech .balken i { background: var(--petrol); }
+  /* Designer, Illustration, Verlage: kompakt ohne Balken */
+  .personen { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+  .personen ol { gap: 3px; }
+  .personen li { font-size: 13px; }
+  .personen li span { font-weight: 400; }
+  .personen li span::before { content: attr(data-rang) "."; display: inline-block; width: 16px; color: var(--gold); font-weight: 700; }
+  .personen li b { font-size: 13px; }
+  .quelle { margin-top: auto; font-size: 12px; color: rgba(239,222,198,.55); line-height: 1.35; }
+  .hinweis { font-size: 13px; color: rgba(239,222,198,.6); line-height: 1.4; }
+
+  /* Auswahl über die Listen rechts */
+  aside [data-feld] { cursor: pointer; border-radius: 6px; margin: 0 -6px; padding: 1px 6px; transition: background .15s; }
+  aside [data-feld]:hover { background: rgba(255,255,255,.07); }
+  aside [data-feld]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  aside [data-feld].an { background: rgba(225,159,66,.25); }
+  .platz, .kachel { transition: opacity .2s, filter .2s, transform .2s; }
+  body.auswahl [data-i]:not(.an) { opacity: .22; filter: grayscale(.8); }
+  body.auswahl .kachel.an { transform: translateY(-3px); }
+  body.auswahl .kachel.an .cover { box-shadow: 0 0 0 3px var(--gold), 0 8px 20px rgba(0,0,0,.4); }
+  body.auswahl .platz.an { box-shadow: 0 0 0 3px var(--creme-hell), 0 10px 30px rgba(0,0,0,.3); }
+  #auswahl-info { color: var(--gold); font-family: var(--text); font-size: 14px; font-weight: 700; margin-left: 10px; }
+
+  h1 small.bis { color: var(--gold); }
+
+  /* Seitenleiste im Jahr: Menü und eine Liste mit 20 Einträgen */
+  .reiter { display: flex; flex-wrap: wrap; gap: 4px; }
+  .reiter button { font: 700 12px var(--text); color: var(--creme); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px; padding: 4px 9px; cursor: pointer; }
+  .reiter button:hover { background: rgba(255,255,255,.12); }
+  .reiter button[aria-selected="true"] { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+  .reiter button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #liste-titel { margin: 2px 0 0; }
+  .top20 { gap: 2px !important; }
+  .top20 li { font-size: 12.5px; line-height: 1.12; gap: 1px 8px; }
+  .top20 li span::before { content: attr(data-rang) "."; display: inline-block; width: 22px; color: var(--gold); font-weight: 700; }
+  .top20 li b { font-size: 12.5px; }
+  .top20 .balken { height: 3px; }
+  .top20.petrol .balken i { background: var(--petrol); }
+  .top20.creme .balken i { background: var(--creme); }
+
+  /* Klick aufs Cover: Steckbrief mit allen Merkmalen des Spiels */
+  .raster .kachel { cursor: pointer; }
+  .raster .kachel:focus-visible .cover { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #steckbrief { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(20,16,24,.6); padding: 16px; }
+  #steckbrief[hidden] { display: none; }
+  .sb-karte { position: relative; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--tinte);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 20px 22px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .sb-kopf { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; margin-bottom: 14px; }
+  .sb-kopf .cover { font-size: 26px; }
+  .sb-kopf h3 { font: 800 26px/1.1 var(--titel); padding-right: 30px; }
+  .sb-kopf p { margin-top: 6px; font-size: 14px; color: var(--creme); }
+  .sb-zu { position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07); color: var(--creme-hell); font-size: 20px; cursor: pointer; }
+  .sb-gruppe { margin-top: 10px; }
+  .sb-gruppe h4 { font: 600 15px var(--titel); color: var(--creme); margin-bottom: 5px; }
+  .sb-gruppe div { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sb-gruppe span { font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+  .sb-gruppe span.oben { background: rgba(225,159,66,.22); border-color: rgba(225,159,66,.55); }
+  .sb-gruppe em { font-style: normal; font-size: 13px; color: rgba(239,222,198,.55); }
+  .sb-hinweis { margin-top: 12px; font-size: 12px; color: rgba(239,222,198,.55); }
+
+  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: rgba(239,222,198,.55); }
+
+  /* ---------- Instagram: drei Hochkant-Bilder 1080 × 1350 (4:5) ---------- */
+  .knopf { font: 700 15px var(--text); color: var(--creme-hell); background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 9px; height: 36px; padding: 0 14px; cursor: pointer; }
+  .knopf:hover { background: rgba(255,255,255,.13); }
+  .leise { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .leise:hover { color: var(--gold); }
+  .knopf.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+  .knopf:disabled { opacity: .5; cursor: wait; }
+  .knopf[hidden] { display: none; }
+  a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
+  .folie-knoepfe { display: flex; gap: 8px; }
+  #insta { display: none; height: 100vh; padding: 14px 24px; flex-direction: column; gap: 14px; }
+  body.insta .seite { display: none; }
+  body.insta #insta { display: flex; }
+  .insta-leiste { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .insta-leiste .tipp { color: rgba(239,222,198,.65); font-size: 13px; margin-left: auto; }
+  .folien { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 24px; overflow-y: auto; padding-bottom: 10px; }
+  .umschalter { display: inline-flex; }
+  .umschalter .knopf { border-radius: 0; }
+  .umschalter .knopf:first-child { border-radius: 9px 0 0 9px; }
+  .umschalter .knopf:last-child { border-radius: 0 9px 9px 0; border-left: 0; }
+  .umschalter .knopf[aria-pressed="true"] { background: var(--creme-hell); color: var(--tinte); }
+  .folie-platz { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .folie-rahmen { width: calc(1080px * var(--s, .4)); height: calc(1350px * var(--s, .4)); position: relative;
+    border-radius: 6px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .folie { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform: scale(var(--s, .4)); transform-origin: 0 0;
+    padding: 64px 64px 44px; display: flex; flex-direction: column; overflow: hidden; color: var(--creme-hell);
+    background:
+      radial-gradient(900px 600px at 0% 0%, rgba(225,159,66,.2), transparent 60%),
+      radial-gradient(800px 600px at 100% 100%, rgba(33,68,76,.6), transparent 60%),
+      var(--tinte); }
+  .f-ueber { font: 700 24px var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .f-titel { font: 800 88px/1 var(--titel); margin-top: 14px; }
+  .f-titel span { color: var(--gold); }
+  .f-unter { font: 600 34px var(--titel); color: var(--creme); margin-top: 10px; }
+  .f-fuss { margin-top: auto; padding-top: 24px; display: flex; justify-content: space-between; align-items: center;
+    font: 700 22px var(--text); color: rgba(239,222,198,.6); }
+  .f-fuss b { font: 800 26px var(--titel); color: var(--creme-hell); }
+  .f-fuss b i { font-style: normal; color: var(--gold); }
+
+  .f-zahlen { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 18px; margin-top: 44px; }
+  .f-zahlen > div { background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.13); border-radius: 22px;
+    padding: 18px 0 20px; text-align: center; }
+  .f-zahlen b { display: block; font: 800 80px/1 var(--titel); }
+  .f-zahlen small { display: block; margin-top: 8px; font: 700 21px var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--creme); }
+  .f-zahlen .prem { background: var(--gold); border-color: var(--gold); }
+  .f-zahlen .prem b, .f-zahlen .prem small { color: var(--tinte); }
+
+  .ic { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; display: grid; place-items: center;
+    font: 800 40px var(--titel); color: rgba(255,255,255,.92); background-size: cover; background-position: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .ic .anzahl { right: 8px; bottom: 8px; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; border-width: 3px;
+    font-size: 22px; line-height: 38px; }
+  .ic .premiere { top: 12px; font-size: 16px; padding: 4px 11px 4px 9px; border-radius: 0 9px 9px 0; }
+
+  .f-podest { margin-top: auto; display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 22px; align-items: end; }
+  .f-platz { border-radius: 24px; padding: 20px 20px 22px; color: var(--tinte); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+  .f-platz.p1 { order: 2; padding: 26px 24px 30px; background: linear-gradient(150deg, #fbe3a0, #e8b54a 55%, #c98a1e); }
+  .f-platz.p2 { order: 1; background: linear-gradient(150deg, #f4f5f7, #c9ced5 55%, #9aa2ac); }
+  .f-platz.p3 { order: 3; background: linear-gradient(150deg, #f3c9a2, #cf8c57 55%, #a3612f); }
+  .f-platz .premiere { box-shadow: 0 0 0 2px var(--tinte), 0 2px 6px rgba(0,0,0,.35); }
+  .f-platz .rang { font: 800 52px/1 var(--titel); margin-top: 16px; }
+  .f-platz.p1 .rang { font-size: 64px; }
+  .f-platz .name { font: 700 27px/1.15 var(--text); margin-top: 6px; height: 2.3em; overflow: hidden; }
+  .f-platz.p1 .name { font-size: 30px; }
+  .f-platz .wert { margin-top: 10px; font: 800 32px var(--titel); }
+  .f-platz .wert span { display: block; font: 400 21px var(--text); color: rgba(43,37,48,.8); margin-top: 2px; }
+
+  .f-raster { flex: 1; min-height: 0; margin-top: 34px; display: grid; justify-content: center; align-content: center;
+    grid-template-columns: repeat(var(--spalten, 6), var(--kachel, 140px)); gap: var(--abstand, 20px); }
+  .f-raster .kachel { gap: 6px; }
+  .f-raster .kachel .name { font-size: var(--schrift, 18px); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .f-raster.mittel .ic .anzahl { min-width: 34px; height: 34px; font-size: 17px; line-height: 28px; border-width: 2px; right: 5px; bottom: 5px; padding: 0 7px; }
+  .f-raster.mittel .ic .premiere { font-size: 12px; top: 8px; padding: 3px 8px 3px 6px; }
+  .f-raster.klein .ic .anzahl { min-width: 26px; height: 26px; font-size: 13px; line-height: 22px; border-width: 2px; right: 4px; bottom: 4px; padding: 0 5px; }
+  .f-raster.klein .ic .premiere { font-size: 9px; top: 5px; padding: 2px 6px 2px 4px; }
+  .f-raster .ic { font-size: calc(var(--kachel, 140px) * .26); border-radius: 9px; }
+  .f-legende { margin-top: 26px; display: flex; gap: 34px; justify-content: center; font: 400 21px var(--text); color: var(--creme); }
+  .f-legende span { display: flex; align-items: center; gap: 10px; }
+  .f-legende .anzahl, .f-legende .premiere { position: static; box-shadow: none; }
+  .f-legende .anzahl { min-width: 36px; height: 36px; border-radius: 18px; font-size: 17px; line-height: 32px; }
+  .f-legende .premiere { font-size: 14px; padding: 4px 10px; border-radius: 6px; }
+
+  .f-listen { flex: 1; margin-top: 40px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+  .f-karte { background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.09); border-radius: 22px; padding: 28px 30px 32px; }
+  .f-karte h3 { font: 600 36px var(--titel); color: var(--creme); margin-bottom: 18px; }
+  .f-karte ol { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+  .f-karte li { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; font: 700 26px/1.15 var(--text); }
+  .f-karte li span { white-space: nowrap; overflow: hidden; }
+  .f-karte li b { font: 800 26px var(--titel); color: var(--creme); }
+  .f-karte .balken { height: 9px; border-radius: 5px; }
+  .f-karte .balken i { border-radius: 5px; }
+  .f-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .f-drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .f-drei .f-karte { padding: 22px 22px 24px; }
+  .f-drei h3 { font-size: 28px; margin-bottom: 10px; }
+  .f-drei ol { gap: 12px; }
+  .f-drei li { grid-template-columns: 28px 1fr; font: 400 23px/1.2 var(--text); }
+  .f-drei li i { font-style: normal; font-weight: 700; color: var(--gold); }
+  .f-drei li span { overflow: hidden; white-space: nowrap; }
+  .f-listen:has(.f-gross) { margin-top: 30px; }
+  .f-gross { padding: 22px 30px 26px; }
+  .f-gross h3 { font-size: 38px; margin-bottom: 12px; }
+  .f-gross ol { gap: 14px; }
+  .f-gross li { font-size: 29px; gap: 6px 14px; }
+  .f-gross li b { font-size: 29px; }
+  .f-gross li span i { font-style: normal; color: var(--gold); display: inline-block; width: 44px; }
+  .f-gross .balken { height: 10px; }
+  .f-eng { gap: 16px; }
+  .f-eng .f-karte { padding: 16px 30px 20px; }
+  .f-eng h3 { font-size: 32px; margin-bottom: 8px; }
+  .f-eng ol { gap: 7px; }
+  .f-eng li { font-size: 23px; gap: 4px 14px; }
+  .f-eng li b { font-size: 23px; }
+  .f-eng li span i { width: 34px; }
+  .f-eng .balken { height: 6px; }
+  .f-zehn { padding: 30px 34px 34px; }
+  .f-zehn ol { gap: 17px; }
+  .f-zehn li { font-size: 31px; gap: 7px 14px; }
+  .f-zehn li b { font-size: 31px; }
+  .f-zehn li span i { font-style: normal; color: var(--gold); display: inline-block; width: 54px; }
+  .f-zehn .balken { height: 11px; }
+  .f-notiz { margin-top: 26px; font: 400 19px/1.4 var(--text); color: rgba(239,222,198,.6); }
+
+  @media (max-width: 1100px) {
+    .seite { height: auto; }
+    .inhalt { grid-template-columns: 1fr; }
+    .top { grid-template-columns: 1fr; }
+    .top .platz { order: 0; }
+    .raster { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+    .raster.winzig { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 5px; }
+  }
+  @media (max-width: 480px) {
+    .platz { --gross: 88px; }
+    .zahlen > span { min-width: 0; padding: 6px 10px; }
+    .zahlen b { font-size: 26px; }
+    .zahlen { gap: 6px; }
+    .zahlen small { font-size: 10px; letter-spacing: .04em; }
+  }
+</style>
+</head>
+<body>
+<div class="seite">
+  <header>
+    <div>
+      <div class="ueber">Boardgames Bad Münstereifel</div>
+      <h1>Unser Spielejahr <span id="titel"></span> <small id="untertitel" class="bis"></small></h1>
+    </div>
+    <div class="kopf-rechts">
+      <div class="zahlen" id="zahlen"></div>
+      <div class="menue">
+        <button type="button" id="zurueck" aria-label="Vorheriges Jahr">‹</button>
+        <select id="monat" aria-label="Jahr wählen"></select>
+        <button type="button" id="vor" aria-label="Nächstes Jahr">›</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="inhalt">
+    <div class="links">
+      <section class="weitere">
+        <h2><span id="weitere-titel">Alle Spiele</span><span class="legende-mini" id="legende-mini" hidden><i></i>Premiere</span><span id="auswahl-info" aria-live="polite"></span></h2>
+        <div class="raster" id="raster"></div>
+      </section>
+    </div>
+    <aside>
+      <div class="reiter" role="tablist" aria-label="Liste wählen">
+        <button type="button" role="tab" data-liste="themen">Themen</button>
+        <button type="button" role="tab" data-liste="mechaniken">Mechaniken</button>
+        <button type="button" role="tab" data-liste="designer">Designer</button>
+        <button type="button" role="tab" data-liste="illustration">Illustration</button>
+        <button type="button" role="tab" data-liste="verlage">Verlage</button>
+      </div>
+      <h2 id="liste-titel"></h2>
+      <ol id="liste" class="top20"></ol>
+    </aside>
+  </div>
+
+  <footer>
+    <span>Spielzeit = Partien × Spieldauer laut BoardGameGeek · Zahl am Cover = Partien · Listen rechts: Anteil an der Spielzeit · <span id="stand"></span></span>
+    <span><button type="button" class="leise" id="insta-an" title="Hochkant-Bilder (1080 × 1350) für Instagram">Instagram-Bilder ›</button> · boardgames-muenstereifel.de</span>
+  </footer>
+</div>
+
+<div id="steckbrief" hidden><div class="sb-karte" role="dialog" aria-modal="true" aria-labelledby="sb-titel">
+  <button type="button" class="sb-zu" id="sb-zu" aria-label="Schließen">×</button><div id="sb-inhalt"></div></div></div>
+
+<div id="insta">
+  <div class="insta-leiste">
+    <a class="knopf" id="zum-center" hidden>‹ Social Media Center</a>
+    <button type="button" class="knopf" id="insta-aus">← Übersicht</button>
+    <span id="insta-menue"></span>
+    <span class="umschalter" role="group" aria-label="Covergröße">
+      <button type="button" class="knopf" data-cover="gross" aria-pressed="true">Große Cover</button>
+      <button type="button" class="knopf" data-cover="kompakt" aria-pressed="false">Alles auf 1 Bild</button>
+    </span>
+    <button type="button" class="knopf" id="alle-teilen" hidden>Alle teilen</button>
+    <button type="button" class="knopf gold" id="alle-speichern">Alle herunterladen</button>
+    <span class="tipp">1080 × 1350 Pixel (4:5), in dieser Reihenfolge als Karussell posten</span>
+  </div>
+  <div class="folien" id="folien"></div>
+</div>
+
+<script src="jahr-daten.js"></script>
+<script>
+const D = window.JAHRE;
+const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const monate = Object.keys(D.jahre).sort().reverse();
+const $ = id => document.getElementById(id);
+// Kann das Gerät Bilder teilen (meist nur am Handy)?
+const kannTeilen = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })); } catch (e) { return false; } })();
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function farbton(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function kuerzel(s) {
+  const w = s.replace(/^(Die|The|Der|Das)\s+/i, "").split(/[\s:]+/).filter(x => /[A-Za-zÄÖÜäöü0-9]/.test(x));
+  return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "?").slice(0, 2)).toUpperCase();
+}
+function cover(e) {
+  const inhalt = e.cover ? `<img src="../src/assets/cover/${esc(e.cover)}" alt="">` : esc(kuerzel(e.name));
+  return `<div class="cover" style="--h:${farbton(e.name)}" aria-hidden="true">${inhalt}`
+    + (e.premiere ? `<span class="premiere">Premiere</span>` : "")
+    + `<span class="anzahl">${e.partien}×</span></div>`;
+}
+const stunden = min => min ? (Math.round(min / 6) / 10).toLocaleString("de-DE") + " Std." : "Dauer unbekannt";
+const partien = n => n === 1 ? "1 Partie" : `${n} Partien`;
+const monatsName = k => k;
+// Laufendes Jahr: „bis 18. Dezember“
+const bis = k => k === String(sj) ? `bis ${st}. ${MON[sm - 1]}` : "";
+const [sj, sm, st] = D.stand.split("-").map(Number);
+
+$("stand").textContent = `Stand ${st}. ${MON[sm - 1]} ${sj}`;
+$("monat").innerHTML = monate.map(k => `<option value="${k}">${monatsName(k)}</option>`).join("");
+
+const klickbar = (feld, m) => `data-feld="${feld}" data-wert="${esc(m.name)}" tabindex="0" role="button" aria-pressed="false" title="${esc(m.voll ?? m.name)}: Spiele hervorheben"`;
+
+// Seitenleiste: eine Liste nach Wahl im Menü, bis zu 25 Einträge
+const LISTEN = {
+  themen: ["Beliebteste Themen", ""], mechaniken: ["Beliebteste Mechaniken", "petrol"], designer: ["Designer", ""],
+  illustration: ["Illustration", "petrol"], verlage: ["Verlage", "creme"],
+};
+let listeWahl = "themen";
+function zeigeListe(m) {
+  const [titel, farbe] = LISTEN[listeWahl];
+  document.querySelectorAll(".reiter [data-liste]").forEach(b => b.setAttribute("aria-selected", b.dataset.liste === listeWahl));
+  $("liste-titel").textContent = titel;
+  $("liste").className = "top20 " + farbe;
+  const liste = (m[listeWahl] ?? []).slice(0, 25);
+  const max = liste[0]?.anteil || 1;
+  $("liste").innerHTML = liste.length
+    ? liste.map((x, i) => `<li ${klickbar(listeWahl, x)}><span data-rang="${i + 1}">${esc(x.name)}</span><b>${x.anteil} %</b><div class="balken"><i style="width:${Math.max(3, x.anteil / max * 100)}%"></i></div></li>`).join("")
+    : `<li class="hinweis">Kommt mit dem nächsten BGG-Abruf.</li>`;
+}
+document.querySelector(".reiter").addEventListener("click", e => {
+  const b = e.target.closest("[data-liste]");
+  if (!b || b.dataset.liste === listeWahl) return;
+  listeWahl = b.dataset.liste;
+  zeigeListe(D.jahre[$("monat").value]);
+  waehle(null);
+});
+
+function personenListe(liste = [], feld) {
+  if (!liste.length) return `<li class="hinweis">Kommt mit dem nächsten BGG-Abruf.</li>`;
+  return liste.slice(0, 3).map((m, i) => `<li ${klickbar(feld, m)}><span data-rang="${i + 1}">${esc(m.name)}</span><b>${m.anteil} %</b></li>`).join("");
+}
+
+function merkmalListe(liste, feld) {
+  liste = liste.slice(0, 5);
+  if (!liste.length) return `<li class="hinweis">Kommt mit dem nächsten BGG-Abruf der Website.</li>`;
+  const max = liste[0].anteil || 1;
+  return liste.map(m => `<li ${klickbar(feld, m)}><span>${esc(m.name)}</span><b>${m.anteil} %</b><div class="balken"><i style="width:${Math.max(4, m.anteil / max * 100)}%"></i></div></li>`).join("");
+}
+
+function zeige(k) {
+  const m = D.jahre[k];
+  $("monat").value = k;
+  $("vor").disabled = monate.indexOf(k) === 0;
+  $("zurueck").disabled = monate.indexOf(k) === monate.length - 1;
+  $("titel").textContent = k;
+  $("untertitel").textContent = bis(k);
+  document.title = `Unser Spielejahr ${k} · Boardgames Bad Münstereifel`;
+  const premieren = m.premieren;
+  $("zahlen").innerHTML = `<span><b>${m.partien}</b><small>Partien</small></span><span><b>${m.anzahlSpiele}</b><small>Spiele</small></span>`
+    + `<span><b>${m.abende}</b><small>Treffen</small></span>`
+    + (k === D.ersterJahr ? "" : `<span class="prem"><b>${premieren}</b><small>${premieren === 1 ? "Premiere" : "Premieren"}</small></span>`);
+
+  const ohnePremiere = e => k === D.ersterJahr ? { ...e, premiere: false } : e;
+  // Alle Spiele gleich groß im Raster, sortiert nach Spielzeit (kein Treppchen)
+  const alle = m.spiele.map(ohnePremiere);
+  $("weitere-titel").dataset.ohnePremiere = k === D.ersterJahr ? "1" : "";
+  $("weitere-titel").textContent = alle.length < m.anzahlSpiele
+    ? `Die Top ${alle.length} nach Spielzeit · und ${m.anzahlSpiele - alle.length} weitere Spiele`
+    : `Alle Spiele nach Spielzeit · ${alle.length === 1 ? "1 Spiel" : alle.length + " Spiele"}`;
+  $("raster").innerHTML = alle.length
+    ? alle.map((e, i) => `<div class="kachel" data-i="${i}" role="button" tabindex="0" title="${i + 1}. ${esc(e.name)}: ${partien(e.partien)}, ${stunden(e.minuten)}">${cover(e)}<span class="name">${esc(e.name)}</span></div>`).join("")
+    : `<p class="leer">Keine Spiele in diesem Jahr.</p>`;
+
+  zeigeListe(m);
+  aktuell = m.spiele;
+  waehle(null);
+  const ziel = "#" + k + (instaAn ? "/insta" : "");
+  if (location.hash !== ziel) history.replaceState(null, "", ziel);
+  passeRasterAn();
+  if (instaAn) baueFolien(k);
+}
+
+// ---------- Instagram: Hochkant-Bilder, Anzahl je nach Spielen ----------
+let instaAn = false;
+const coverBild = e => e.cover ? `background-image:url('../src/assets/cover/${esc(e.cover)}')` : `background-image:linear-gradient(135deg, hsl(${farbton(e.name)} 45% 46%), hsl(${farbton(e.name) + 40} 40% 30%))`;
+function igCover(e) {
+  return `<div class="ic" style="${coverBild(e)}">${e.cover ? "" : esc(kuerzel(e.name))}`
+    + (e.premiere ? `<span class="premiere">Premiere</span>` : "")
+    + `<span class="anzahl">${e.partien}×</span></div>`;
+}
+// Text auf Breite kürzen (html2canvas kann kein text-overflow)
+const messer = document.createElement("canvas").getContext("2d");
+function kuerze(text, schrift, breite) {
+  messer.font = schrift;
+  if (messer.measureText(text).width <= breite) return text;
+  let t = text;
+  while (t.length > 1 && messer.measureText(t + "…").width > breite) t = t.slice(0, -1);
+  return t.trimEnd() + "…";
+}
+// Seitenzahl wird erst eingesetzt, wenn feststeht, wie viele Bilder es werden
+const fuss = () => `<div class="f-fuss"><span>boardgames-muenstereifel.de</span><b>§NR§<i> / §VON§</i></b></div>`;
+
+// „Große Cover“: Spiele auf mehrere Bilder verteilen. Bild 1 fasst neben Titel und Zahlen bis zu ERSTES Spiele,
+// jedes weitere bis zu WEITERE. Bis BIS_EINS Spiele bleibt alles auf Bild 1.
+let coverModus = "gross";
+// Jahr: viele Spiele, deshalb Bild 1 bis 18 Cover (6 × 3), Folgebilder bis 30 (6 × 5)
+const ERSTES = 18, WEITERE = 30, BIS_EINS = 24;
+function verteile(n) {
+  if (coverModus === "kompakt" || n <= BIS_EINS) return [n];
+  // Bis 15 übrige Spiele reicht ein Folgebild (5 × 3 wie Bild 1), sonst Bilder mit je bis zu 12 großen Covern (4 × 3)
+  const rest = n - ERSTES, seiten = rest <= ERSTES ? 1 : Math.ceil(rest / WEITERE), je = Math.ceil(rest / seiten);
+  const teile = [ERSTES];
+  for (let i = 0; i < seiten; i++) teile.push(Math.min(je, rest - i * je));
+  return teile;
+}
+
+function baueFolien(k) {
+  const m = D.jahre[k], erster = k === D.ersterJahr;
+  const spiele = m.spiele.map(e => erster ? { ...e, premiere: false } : e);
+  const premieren = m.premieren;
+  const kopf = (unter) => `<div class="f-ueber">Boardgames Bad Münstereifel</div>`
+    + `<div class="f-titel">${unter}</div>`;
+
+  const zahlen = [[m.partien, "Partien"], [m.anzahlSpiele, "Spiele"], [m.abende, "Treffen"]];
+  // Spiele-Bilder: Bild 1 mit Titel und Zahlen, bei „Große Cover“ weitere Bilder mit dem Rest (mit Platzziffer)
+  const teile = verteile(spiele.length), mitPlatz = teile.length > 1;
+  const raster = (von, bis) => `<div class="f-raster" style="margin-top:18px">${spiele.slice(von, bis).map((e, i) =>
+    `<div class="kachel">${igCover(e)}<span class="name" data-name="${esc((mitPlatz ? `${von + i + 1}. ` : "") + e.name)}"></span></div>`).join("")}</div>`;
+  const legende = `<div class="f-legende"><span><span class="anzahl">3×</span> Partien im Jahr</span>`
+    + (erster ? "" : `<span><span class="premiere">Premiere</span> zum ersten Mal bei uns gespielt</span>`) + `</div>`;
+  const spielFolien = [];
+  let von = 0;
+  teile.forEach((anzahl, nr) => {
+    const bisPlatz = von + anzahl;
+    spielFolien.push(nr === 0
+      ? kopf(`Unser Spielejahr <span>${k}</span>`).replace('class="f-titel"', 'class="f-titel" style="font-size:64px"')
+        + `<div class="f-zahlen" style="--n:${erster ? 3 : 4};margin-top:30px">${zahlen.map(([z, t]) => `<div><b>${z}</b><small>${t}</small></div>`).join("")}`
+        + (erster ? "" : `<div class="prem"><b>${premieren}</b><small>${premieren === 1 ? "Premiere" : "Premieren"}</small></div>`) + `</div>`
+        + `<div class="f-unter" style="margin-top:28px;font-size:30px">${mitPlatz ? `Alle ${spiele.length} Spiele nach Spielzeit` : "Alle Spiele nach Spielzeit"}${bis(k) ? ` · ${bis(k)}` : ""}</div>`
+        + (spiele.length ? raster(von, bisPlatz) : `<p class="f-unter" style="margin-top:60px">Keine Spiele in diesem Jahr.</p>`)
+        + legende + fuss()
+      : `<div class="f-ueber">Boardgames Bad Münstereifel</div>`
+        + `<div class="f-titel" style="font-size:72px">Unser Spielejahr <span>${k}</span></div>`
+        + raster(von, bisPlatz) + fuss());
+    von = bisPlatz;
+  });
+
+  const notiz = `<p class="f-notiz">Prozent = Anteil an der gesamten Spielzeit des Jahres (alle ${m.anzahlSpiele} Spiele). Spielzeit = Partien × Spieldauer laut BoardGameGeek. Stand ${st}. ${MON[sm - 1]} ${sj}.</p>`;
+
+  // Je ein Bild für Themen, Mechaniken, Designer, Illustration und Verlage, jeweils die Top 10
+  const top10 = (liste, farbe) => {
+    liste = (liste ?? []).slice(0, 10);
+    if (!liste.length) return `<li style="font-weight:400">Noch keine BGG-Daten.</li>`;
+    const max = liste[0].anteil || 1;
+    return liste.map((x, i) => `<li><span><i>${i + 1}.</i>${esc(kuerze(x.name, "700 31px 'Atkinson Hyperlegible'", 760))}</span><b>${x.anteil} %</b>`
+      + `<div class="balken"><i style="width:${Math.max(3, x.anteil / max * 100)}%;background:${farbe}"></i></div></li>`).join("");
+  };
+  const listenBild = (ueber, titel, liste, farbe) => `<div class="f-ueber">${k} · ${ueber}</div>`
+    + `<div class="f-titel" style="font-size:62px">${titel}</div>`
+    + `<div class="f-unter">Die Top 10 nach Anteil an unserer Spielzeit</div>`
+    + `<div class="f-listen"><div class="f-karte f-zehn"><ol>${top10(liste, farbe)}</ol></div></div>`
+    + notiz + fuss();
+  const listenBilder = [
+    listenBild("Themen", "Die beliebtesten Themen", m.themen, "var(--gold)"),
+    listenBild("Mechaniken", "Die beliebtesten Mechaniken", m.mechaniken, "var(--petrol)"),
+    listenBild("Designer", "Die meistgespielten Designer", m.designer, "var(--gold)"),
+    listenBild("Illustration", "Wer unsere Spiele illustriert hat", m.illustration, "var(--petrol)"),
+    listenBild("Verlage", "Die meistgespielten Verlage", m.verlage, "var(--creme)"),
+  ];
+
+  const alle = [...spielFolien, ...listenBilder];
+  anzahlFolien = alle.length;
+  $("alle-speichern").textContent = `Alle ${alle.length} herunterladen`;
+  $("folien").innerHTML = alle.map((f, i) => `<div class="folie-platz"><div class="folie-rahmen"><div class="folie" id="folie-${i + 1}">${f.replace("§NR§", i + 1).replace("§VON§", alle.length)}</div></div>`
+    + `<div class="folie-knoepfe"><button type="button" class="knopf" data-speichern="${i + 1}">Herunterladen</button>`
+    + (kannTeilen ? `<button type="button" class="knopf" data-teilen="${i + 1}">Teilen</button>` : "") + `</div></div>`).join("");
+  document.fonts.ready.then(() => { passeFolienRasterAn(); skaliereFolien(); });
+  skaliereFolien();
+}
+
+// Kacheln auf Bild 2 so groß wie möglich, alle Spiele passen hinein
+function groessteKachel(n, b, h) {
+  // Für jede Spaltenzahl die größte Kachel, die in Breite und Höhe passt; davon die größte nehmen
+  let best = { s: 0 };
+  for (let spalten = 1; spalten <= n; spalten++) {
+    const abstand = spalten > 9 ? 12 : 20;
+    const zeilen = Math.ceil(n / spalten);
+    const breit = Math.floor((b - abstand * (spalten - 1)) / spalten);
+    for (const schrift of [19, 16, 13]) {
+      const s = Math.min(230, breit, Math.floor((h - (zeilen - 1) * abstand) / zeilen - 6 - schrift * 1.2));
+      if ((s >= 130 ? 19 : s >= 90 ? 16 : 13) === schrift && s > best.s) best = { s, spalten, abstand, schrift };
+    }
+  }
+  return best;
+}
+function passeFolienRasterAn() {
+  const raster = [...document.querySelectorAll("#folien .f-raster")];
+  if (!raster.length) return;
+  const b = 952;
+  const werte = raster.map(r => groessteKachel(r.children.length, b, r.clientHeight));
+  // Bild 1 (mit Titel und Zahlen) eigene Größe; alle Folgebilder gleich große Cover, die kleinste passende gilt
+  const sFolge = werte.length > 1 ? Math.min(...werte.slice(1).map(w => w.s)) : 0;
+  raster.forEach((r, i) => {
+    const s = i === 0 ? werte[0].s : sFolge;
+    const abstand = s < 100 ? 12 : 20, schrift = s >= 130 ? 19 : s >= 90 ? 16 : 13;
+    const spalten = Math.min(r.children.length, Math.max(werte[i].spalten, Math.floor((b + abstand) / (s + abstand))));
+    r.classList.toggle("mittel", s < 150 && s >= 95);
+    r.classList.toggle("klein", s < 95);
+    r.style.setProperty("--kachel", s + "px");
+    r.style.setProperty("--spalten", spalten);
+    r.style.setProperty("--abstand", abstand + "px");
+    r.style.setProperty("--schrift", schrift + "px");
+    r.querySelectorAll(".name").forEach(el => { el.textContent = kuerze(el.dataset.name, `700 ${schrift}px 'Atkinson Hyperlegible'`, s); });
+  });
+}
+
+// Vorschau: alle drei Bilder nebeneinander, so groß wie das Fenster erlaubt
+function skaliereFolien() {
+  const f = $("folien");
+  if (!instaAn || !f.clientWidth) return;
+  const s = Math.min((f.clientWidth - 48) / 3240, (f.clientHeight - 46) / 1350);
+  f.style.setProperty("--s", Math.max(.12, s).toFixed(4));
+}
+
+function setzeInsta(an) {
+  instaAn = an;
+  document.body.classList.toggle("insta", an);
+  // Jahresmenü wandert mit, damit man auch hier blättern kann
+  (an ? $("insta-menue") : document.querySelector(".kopf-rechts")).append(document.querySelector(".menue"));
+  zeige($("monat").value);
+  if (an) skaliereFolien(); else passeRasterAn();
+}
+
+let h2cLaden;
+async function speichere(nr) {
+  h2cLaden ??= new Promise((ok, fehler) => {
+    const s = document.createElement("script");
+    s.src = "../node_modules/html2canvas/dist/html2canvas.min.js";
+    s.onload = ok; s.onerror = fehler; document.head.append(s);
+  });
+  await h2cLaden;
+  await document.fonts.ready;
+  const el = $("folie-" + nr);
+  const leinwand = await html2canvas(el, {
+    width: 1080, height: 1350, scale: 1, useCORS: true, backgroundColor: "#2b2530", logging: false,
+    onclone: doc => {
+      doc.getElementById("folie-" + nr).style.transform = "none";
+      // html2canvas malt Schatten auf Covern mit Hintergrundbild als dunkle Flächen aufs Bild, deshalb im Export ohne Schatten
+      const stil = doc.createElement("style");
+      stil.textContent = ".folie .ic, .folie .ic * { box-shadow: none !important; }";
+      doc.head.append(stil);
+    },
+  });
+  const blob = await new Promise(ok => leinwand.toBlob(ok, "image/png"));
+  return new File([blob], `jahresrueckblick-${$("monat").value}-${nr}.png`, { type: "image/png" });
+}
+function herunterladen(datei) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(datei);
+  a.download = datei.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+// Am Handy direkt teilen (z. B. nach Instagram oder WhatsApp), sonst herunterladen – wie auf den anderen Bilderseiten
+async function speichernMitKnopf(knopf, nummern, teilen = false) {
+  const text = knopf.textContent;
+  knopf.disabled = true; knopf.textContent = "Wird erstellt …";
+  try {
+    const dateien = [];
+    for (const nr of nummern) {
+      const d = await speichere(nr);
+      if (teilen) dateien.push(d); else { herunterladen(d); await new Promise(ok => setTimeout(ok, 350)); }
+    }
+    if (teilen) await navigator.share({ files: dateien, title: "Unser Jahresrückblick" });
+  } catch (e) {
+    if (!e || e.name !== "AbortError") { alert("Das Bild konnte nicht erstellt werden. Bitte stattdessen einen Screenshot machen."); console.error(e); }
+  }
+  knopf.disabled = false; knopf.textContent = text;
+}
+$("folien").addEventListener("click", e => {
+  const k = e.target.closest("[data-speichern], [data-teilen]");
+  if (k) speichernMitKnopf(k, [Number(k.dataset.speichern || k.dataset.teilen)], k.hasAttribute("data-teilen"));
+});
+let anzahlFolien = 3;
+const alleNummern = () => Array.from({ length: anzahlFolien }, (_, i) => i + 1);
+$("alle-speichern").addEventListener("click", e => speichernMitKnopf(e.currentTarget, alleNummern()));
+$("alle-teilen").addEventListener("click", e => speichernMitKnopf(e.currentTarget, alleNummern(), true));
+if (kannTeilen) $("alle-teilen").hidden = false;
+// Rückweg zum Social Media Center nur zeigen, wenn man von dort kommt (die Seite selbst ist öffentlich, das Center nicht verlinkt)
+if (new URLSearchParams(location.search).get("von") === "center") { const z = $("zum-center"); z.href = "../socialmediacenter/"; z.hidden = false; }
+document.querySelector(".umschalter").addEventListener("click", e => {
+  const k = e.target.closest("[data-cover]");
+  if (!k || k.dataset.cover === coverModus) return;
+  coverModus = k.dataset.cover;
+  document.querySelectorAll("[data-cover]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cover === coverModus));
+  baueFolien($("monat").value);
+});
+$("insta-an").addEventListener("click", () => setzeInsta(true));
+$("insta-aus").addEventListener("click", () => setzeInsta(false));
+addEventListener("resize", skaliereFolien);
+
+// Kachelgröße so wählen, dass alle Spiele ohne Scrollen auf die Seite passen
+function passeRasterAn() {
+  const r = $("raster"), n = r.querySelectorAll(".kachel").length;
+  // Ab 60 Spielen (ganzes Jahr) ohne Namen unter den Covern, dann werden die Cover größer
+  const winzig = n > 60;
+  r.classList.toggle("winzig", winzig);
+  $("legende-mini").hidden = !winzig || $("weitere-titel").dataset.ohnePremiere === "1";
+  if (!n || matchMedia("(max-width: 1100px)").matches) { r.style.cssText = ""; return; }
+  const b = r.clientWidth, h = r.clientHeight;
+  let best = { s: 40, spalten: Math.floor(b / 46) };
+  for (let spalten = 1; spalten <= n; spalten++) {
+    const abstand = winzig ? 6 : spalten > 12 ? 8 : 12;
+    const s = Math.floor((b - abstand * (spalten - 1)) / spalten);
+    const schrift = s < 70 ? 10 : s < 95 ? 11 : 12;
+    const zeilen = Math.ceil(n / spalten);
+    const hoehe = zeilen * (s + (winzig ? 0 : 4 + schrift * 1.2)) + (zeilen - 1) * abstand;
+    if (hoehe <= h && s <= 140) { best = { s, spalten, abstand, schrift }; break; }
+  }
+  r.classList.toggle("klein", best.s < 70 && !winzig);
+  r.style.setProperty("--kachel", best.s + "px");
+  r.style.setProperty("--spalten", best.spalten);
+  r.style.setProperty("--abstand", (best.abstand ?? 8) + "px");
+  r.style.setProperty("--schrift", (best.schrift ?? 10) + "px");
+}
+
+// Klick auf einen Eintrag rechts hebt die Spiele dazu hervor, nochmal klicken (oder Esc) hebt es auf
+let aktuell = [], auswahl = null;
+function waehle(neu) {
+  auswahl = neu && auswahl && neu.feld === auswahl.feld && neu.wert === auswahl.wert ? null : neu;
+  document.body.classList.toggle("auswahl", !!auswahl);
+  document.querySelectorAll("aside [data-feld]").forEach(li => {
+    const an = !!auswahl && li.dataset.feld === auswahl.feld && li.dataset.wert === auswahl.wert;
+    li.classList.toggle("an", an);
+    li.setAttribute("aria-pressed", an);
+  });
+  let treffer = 0;
+  document.querySelectorAll("[data-i]").forEach(el => {
+    const an = !!auswahl && (aktuell[el.dataset.i].merkmale?.[auswahl.feld] ?? []).includes(auswahl.wert);
+    el.classList.toggle("an", an);
+    treffer += an;
+  });
+  $("auswahl-info").textContent = auswahl ? `${auswahl.wert}: ${treffer === 1 ? "1 Spiel" : treffer + " Spiele"} · nochmal klicken zum Aufheben` : "";
+}
+document.querySelector("aside").addEventListener("click", e => {
+  const li = e.target.closest("[data-feld]");
+  if (li) waehle({ feld: li.dataset.feld, wert: li.dataset.wert });
+});
+document.querySelector("aside").addEventListener("keydown", e => {
+  const li = e.target.closest("[data-feld]");
+  if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); waehle({ feld: li.dataset.feld, wert: li.dataset.wert }); }
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("steckbrief").hidden) { schliesseSteckbrief(); return; }
+  if (e.key === "Escape" && auswahl) waehle(null);
+});
+
+// Klick aufs Cover: Steckbrief mit allen Themen, Mechaniken, Designern, Illustration und Verlagen laut BGG.
+// Was in der Liste rechts (Top 25 des Jahres) steht, ist golden hinterlegt.
+const SB_FELDER = [["themen", "Themen"], ["mechaniken", "Mechaniken"], ["designer", "Designer"], ["illustration", "Illustration"], ["verlage", "Verlag"]];
+let sbVorher = null;
+function zeigeSteckbrief(i) {
+  const e = aktuell[i], k = $("monat").value, m = D.jahre[k];
+  if (!e) return;
+  const premiere = e.premiere && k !== D.ersterJahr;
+  const gruppen = SB_FELDER.map(([feld, titel]) => {
+    const werte = e.info?.[feld] ?? [];
+    const oben = new Set(e.merkmale?.[feld] ?? []);
+    // Zusammengeführte Einträge rechts („Jones & May“) gelten für jeden Namen darin
+    const inListe = n => oben.has(n) || [...oben].some(o => (m[feld].find(x => x.name === o)?.teile ?? []).includes(n));
+    return `<div class="sb-gruppe"><h4>${titel}</h4><div>${werte.length
+      ? werte.map(n => `<span${inListe(n) ? ' class="oben"' : ""}>${esc(n)}</span>`).join("")
+      : "<em>Keine Angabe bei BoardGameGeek</em>"}</div></div>`;
+  }).join("");
+  $("sb-inhalt").innerHTML = `<div class="sb-kopf">${cover({ ...e, premiere })}<div><h3 id="sb-titel">${esc(e.name)}</h3>`
+    + `<p>Platz ${Number(i) + 1} im Jahr ${k} · ${partien(e.partien)} · ${stunden(e.minuten)}${premiere ? " · Premiere" : ""}</p></div></div>`
+    + gruppen + `<p class="sb-hinweis">Golden hinterlegt: steht in der Top-25-Liste rechts. Angaben laut BoardGameGeek.</p>`;
+  sbVorher = document.activeElement;
+  $("steckbrief").hidden = false;
+  $("sb-zu").focus();
+}
+function schliesseSteckbrief() {
+  $("steckbrief").hidden = true;
+  sbVorher?.focus?.();
+}
+$("raster").addEventListener("click", ev => { const k = ev.target.closest(".kachel[data-i]"); if (k) zeigeSteckbrief(k.dataset.i); });
+$("raster").addEventListener("keydown", ev => {
+  const k = ev.target.closest(".kachel[data-i]");
+  if (k && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); zeigeSteckbrief(k.dataset.i); }
+});
+$("sb-zu").addEventListener("click", schliesseSteckbrief);
+$("steckbrief").addEventListener("click", ev => { if (ev.target.id === "steckbrief") schliesseSteckbrief(); });
+
+$("monat").addEventListener("change", e => zeige(e.target.value));
+$("zurueck").addEventListener("click", () => zeige(monate[monate.indexOf($("monat").value) + 1]));
+$("vor").addEventListener("click", () => zeige(monate[monate.indexOf($("monat").value) - 1]));
+addEventListener("resize", passeRasterAn);
+// „#insta“ (aus dem Social Media Center) öffnet die Instagram-Bilder des neuesten Jahres
+const ausHash = () => { const [k, modus] = location.hash.slice(1).split("/"); return { k: D.jahre[k] ? k : null, insta: modus === "insta" || k === "insta" }; };
+addEventListener("hashchange", () => {
+  const h = ausHash();
+  if (h.k) $("monat").value = h.k;
+  if (h.insta !== instaAn) setzeInsta(h.insta); else if (h.k) zeige(h.k);
+});
+{
+  const h = ausHash();
+  $("monat").value = h.k ?? monate[0];
+  if (h.insta) setzeInsta(true); else zeige(h.k ?? monate[0]);
+}
+</script>
+</body>
+</html>

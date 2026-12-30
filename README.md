@@ -114,7 +114,7 @@ Pro Partie eine Zeile mit Datum und Spiel. Mehr nicht.
 |---|---|
 | 22.10.2026 | Bomb Busters |
 
-Die Rangliste, die Hotlist und „Zuletzt gespielt“ berechnet die Seite daraus selbst. Rangliste und Hotlist sind nach Spielzeit sortiert: Anzahl der Partien × maximale Spieldauer laut BGG. Spiele ohne BGG-ID stehen deshalb hinten. In die Hotlist kommen nur Spiele, die in den letzten 3 Monaten mehr als einmal gespielt wurden. Der Spielname sollte genauso geschrieben sein wie in `spiele.xlsx`, Groß- und Kleinschreibung ist egal.
+Die Rangliste, die Hotlist und „Zuletzt gespielt“ berechnet die Seite daraus selbst. Rangliste und Hotlist sind nach Spielzeit sortiert: Anzahl der Partien × maximale Spieldauer laut BGG. Spiele ohne BGG-ID stehen deshalb hinten. In die Hotlist kommen nur Spiele, die in den letzten 3 Monaten mehr als einmal gespielt wurden. Der Spielname sollte genauso geschrieben sein wie in `spiele.xlsx`, Groß- und Kleinschreibung ist egal. Über den Namen findet die Seite dort die BGG-ID, und danach wird gezählt.
 
 ## Neues Spiel ergänzen: `spiele.xlsx`
 
@@ -124,7 +124,7 @@ Eine Zeile pro Spiel. Das machst du nur einmal je Spiel.
 |---|---|---|---|---|---|
 | Mischwald | 123456 | Ja | Kenner | | |
 
-- **BGG-ID:** Das ist die Zahl in der Adresse des Spiels auf boardgamegeek.com, also bei `boardgamegeek.com/boardgame/123456/...` die 123456. Ohne ID erscheint das Spiel ohne Bild und Infos.
+- **BGG-ID:** Das ist die Zahl in der Adresse des Spiels auf boardgamegeek.com, also bei `boardgamegeek.com/boardgame/123456/...` die 123456. Ohne ID erscheint das Spiel ohne Bild und Infos. **An der ID erkennt die Seite, welches Spiel gemeint ist, nicht am Namen:** Zwei Zeilen mit derselben ID (z. B. deutscher und englischer Name) zählen als ein Spiel, das wie in der oberen Zeile heißt. In den Warnungen steht dann ein Hinweis, falls eine ID versehentlich doppelt vergeben wurde. Nur bei Spielen ohne ID entscheidet der Name.
 - **Sammlung:** „Ja“, wenn das Spiel in „Unsere Sammlung“ erscheinen soll.
 - Bei der Tabelle oben ist 123456 nur ein Beispiel.
 
@@ -142,7 +142,9 @@ Die Empfehlungen stehen auf der Seite „Neu im Hobby?“ (`/neu-im-hobby/`), so
 
 Unsere Bewertungen nach der Skala von BoardGameGeek (1 bis 10). Die ganze Bewertung steht auf der Seite des Spiels, z. B. `/spiele/mycelia/`, mit der Erklärung der Noten. Die neueste erscheint als kleiner Kasten „Spiel im Fokus“ (Cover, Name, unsere Note) auf der Startseite und oben auf der Seite „Spiele“. Frühere Bewertungen stehen unten auf der Seite „Spiele“. Darauf verweisen außerdem die Empfehlungen und die Ranglisten („Unsere Bewertung“). Die alte Adresse `/im-fokus/` leitet automatisch weiter.
 
-- **Blatt Spiele im Fokus:** Spiel, Datum, Einleitung, Einordnung, Thema, Spielablauf, Material, Für wen, Positiv, Negativ, Fazit, Freigegeben.
+- **Blatt Spiele im Fokus:** Spiel, Datum, Einleitung, Einordnung, Thema, Spielablauf, Material, Für wen, Positiv, Negativ, Fazit, Geeignet für, Deutscher Verlag, Freigegeben.
+  - **Geeignet für** (freiwillig) erscheint nur auf den Bildern zum Teilen (Bild „Für wen?“). Je Zeile eine Gruppe mit Einschätzung, z. B. „Familienspieler: gut“, „Kennerspieler: bedingt – eher zum Aufwärmen“ oder „Expertenspieler: eher nicht – wenig herausfordernd“. Erlaubt sind gut, bedingt und eher nicht, der Grund nach dem Gedankenstrich ist freiwillig. Am besten die Gruppen der Einordnungen verwenden.
+  - **Deutscher Verlag** (freiwillig) erscheint nur auf den Bildern zum Teilen, wenn er sich vom Originalverlag laut BGG unterscheidet.
   - **Einleitung** ist der erste Absatz, er steht auch auf der Startseite. Pflicht.
   - **Thema**, **Spielablauf** (erscheint als „So wird gespielt“), **Material** und **Fazit** sind die Teilbereiche der Bewertung. Leere Spalten erscheinen einfach nicht.
   - **Für wen** wird zurzeit nirgends angezeigt. In der Bewertung zeigen die Einordnung, Plus/Minus und das Fazit, für wen das Spiel passt.

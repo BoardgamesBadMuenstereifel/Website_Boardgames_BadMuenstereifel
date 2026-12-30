@@ -1,14 +1,17 @@
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { regalFaecher, bildMasse } from "./skripte/lib/regal.mjs";
 
 export default function (config) {
   config.addPassthroughCopy({ "src/assets": "assets" });
-  for (const datei of ["fraunces-latin-700-normal", "fraunces-latin-ext-700-normal"]) {
+  for (const datei of ["fraunces-latin-600-normal", "fraunces-latin-ext-600-normal", "fraunces-latin-700-normal", "fraunces-latin-ext-700-normal", "fraunces-latin-800-normal", "fraunces-latin-ext-800-normal"]) {
     config.addPassthroughCopy({ [`node_modules/@fontsource/fraunces/files/${datei}.woff2`]: `assets/schriften/${datei}.woff2` });
   }
   for (const datei of ["atkinson-hyperlegible-latin-400-normal", "atkinson-hyperlegible-latin-700-normal", "atkinson-hyperlegible-latin-ext-400-normal", "atkinson-hyperlegible-latin-ext-700-normal"]) {
     config.addPassthroughCopy({ [`node_modules/@fontsource/atkinson-hyperlegible/files/${datei}.woff2`]: `assets/schriften/${datei}.woff2` });
   }
+  // Erzeugt die Bilder zum Teilen im Browser (vom eigenen Webspace statt von einem fremden Server)
+  config.addPassthroughCopy({ "node_modules/html2canvas/dist/html2canvas.min.js": "assets/html2canvas.min.js" });
   config.addFilter("zahlDe", (n) => String(n).replace(".", ","));
   config.addFilter("spieler", (b) => {
     if (!b?.minSpieler) return "";
@@ -22,6 +25,13 @@ export default function (config) {
     if (!minuten) return "";
     if (minuten < 60) return `${minuten} Min.`;
     return `${String(Math.round(minuten / 6) / 10).replace(".", ",")} Std.`;
+  });
+  // ISO-Datum als „30.08.2026“, mit tageZurueck z. B. für das Ende eines Zeitraums (Ende ausschließlich)
+  config.addFilter("datumKurz", (iso, tageZurueck = 0) => {
+    if (!iso) return "";
+    const d = new Date(`${iso}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - tageZurueck);
+    return d.toISOString().slice(0, 10).split("-").reverse().join(".");
   });
   config.addFilter("jsonSicher", (wert) => JSON.stringify(wert).replace(/</g, "\\u003c"));
   // Sammlung als Regal: Fächer je Kategorie und die Maße der Cover (Datei liegt unter src/)
@@ -52,6 +62,14 @@ export default function (config) {
       url: `${basis}/termine/`,
     }));
     return JSON.stringify(liste).replace(/</g, "\\u003c");
+  });
+  // Monatsrückblick unter /monatsrueckblick/ (gleiche Seite wie topliste/monat.html) bei jedem Bau mitbauen, auch in der lokalen Vorschau
+  config.on("eleventy.after", ({ dir }) => {
+    // Dazu der Jahresrückblick unter /jahresrueckblick/ (topliste/jahr.html), über das Social Media Center erreichbar
+    execFileSync(process.execPath, ["topliste/monat-erzeugen.mjs", "--web", path.join(dir.output, "monatsrueckblick"),
+      "--jahr-web", path.join(dir.output, "jahresrueckblick")], { stdio: "inherit" });
+    // Topliste der Jahre (gleiche Seite wie topliste/boardgames.html) unter /topliste/, über das Social Media Center erreichbar
+    execFileSync(process.execPath, ["topliste/boardgames-erzeugen.mjs", "--web", path.join(dir.output, "topliste")], { stdio: "inherit" });
   });
   return {
     dir: { input: "src", output: "_site", includes: "_includes", data: "_data" },

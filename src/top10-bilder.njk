@@ -1,0 +1,426 @@
+---
+permalink: /spiele/top10/bilder/
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Top 10 – Bilder zum Teilen</title>
+<link rel="icon" href="{{ '/assets/logo/favicon-32.png' | url }}" type="image/png" sizes="32x32">
+{#- Versteckte Seite (nicht verlinkt, nicht in der Sitemap, erreichbar über /socialmediacenter/): Hotlist, 12 Monate und Hall of Fame
+    als Hochkant-Bilder 1080 × 1350 (4:5). Je Liste bis zu drei Bilder: die Top 10, der Trend gegenüber dem Zeitraum davor und die herausgefallenen Spiele
+    (Hotlist: 3 Monate davor, 12 Monate: 12 Monate davor, Hall of Fame: Stand vor 12 Monaten). Gezählt wird wie auf /spiele/ die Spielzeit.
+    Die Bilder entstehen im Browser (html2canvas wird erst beim Herunterladen geladen). #}
+<style>
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-400-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-400-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  :root {
+    --creme: #efdec6; --creme-hell: #f8f0e2; --aubergine: #514859; --aubergine-dunkel: #3b3342; --tinte: #2b2530;
+    --gold: #e19f42; --gold-dunkel: #b86f12; --petrol: #21444c; --rot: #cf4639; --gruen: #2f7d4f;
+    --titel: "Fraunces", Georgia, serif; --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--text); background: var(--aubergine-dunkel); color: var(--creme-hell); min-height: 100vh; }
+
+  /* ---------- Bedienleiste (nicht auf den Bildern) ---------- */
+  .leiste { position: sticky; top: 0; z-index: 5; background: var(--tinte); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  .leiste h1 { font: 700 20px var(--titel); margin-right: auto; }
+  .leiste h1 a { color: inherit; text-decoration: none; }
+  .leiste h1 small { font: 400 14px var(--text); color: var(--creme); display: block; }
+  .leiste label { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  select, .knopf { font: 700 15px var(--text); color: var(--creme-hell); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; min-height: 40px; padding: 0 16px; cursor: pointer; }
+  select option { color: var(--tinte); }
+  .knopf:hover, select:hover { background: rgba(255,255,255,.15); }
+  .knopf.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+  .knopf.gold:hover { background: #eab05d; }
+  .knopf:disabled { opacity: .55; cursor: wait; }
+  .knopf:focus-visible, select:focus-visible { outline: 3px solid var(--creme); outline-offset: 2px; }
+  .serie { display: flex; flex-wrap: wrap; gap: 28px 24px; padding: 20px; justify-content: center; }
+  .serie[hidden] { display: none; }
+  .folie-platz { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .folie-platz .knoepfe { display: flex; gap: 8px; }
+  .folie-platz .knopf { min-height: 34px; font-size: 14px; padding: 0 12px; }
+  .folie-rahmen { width: calc(1080px * var(--s, .36)); height: calc(1350px * var(--s, .36)); position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .folie-nr { font-size: 13px; color: var(--creme); }
+  .folie-rahmen.hoch { height: calc(1920px * var(--s, .36)); }
+
+  /* ---------- Bild 1080 × 1350 ---------- */
+  .folie { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform: scale(var(--s, .36)); transform-origin: 0 0;
+    display: flex; flex-direction: column; overflow: hidden; color: var(--tinte); font-family: var(--text);
+    background: radial-gradient(900px 700px at 100% 100%, rgba(225,159,66,.18), transparent 60%), var(--creme); }
+  .f-band { background: var(--aubergine); color: var(--creme-hell); padding: 46px 64px 38px; position: relative;
+    background-image: radial-gradient(rgba(255,255,255,.05) 2px, transparent 2.3px); background-size: 28px 28px; }
+  .f-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--gold); }
+  .f-ueber { font: 700 24px var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 12px; }
+  .f-ueber svg { width: 34px; height: 34px; }
+  .f-titel { font: 700 80px/1.02 var(--titel); margin-top: 8px; }
+  .f-unter { font: 400 26px var(--text); color: var(--creme); margin-top: 10px; }
+  .f-unter b { color: var(--creme-hell); }
+  .f-inhalt { flex: 1; min-height: 0; padding: 34px 56px 0; display: flex; flex-direction: column; gap: 10px; }
+  .f-fuss { padding: 18px 64px 30px; display: flex; align-items: center; gap: 20px; font: 700 23px var(--text); color: var(--aubergine); }
+  .f-fuss img { width: 70px; height: 70px; }
+  .f-fuss .adresse { line-height: 1.25; }
+  .f-fuss .adresse small { display: block; font-weight: 400; font-size: 19px; }
+  .f-fuss .seite { margin-left: auto; font: 700 28px var(--titel); color: var(--tinte); }
+  .f-fuss .seite i { font-style: normal; color: var(--aubergine); opacity: .7; }
+
+  /* Zeilen: Platz, Cover, Name mit Balken, Zahl rechts */
+  .zeilen { flex: 1; min-height: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .zeile { flex: 1; min-height: 0; display: grid; grid-template-columns: 78px 74px 1fr 190px; align-items: center; gap: 22px;
+    background: var(--creme-hell); border-radius: 18px; border-bottom: 5px solid #d2bfa6; padding: 0 26px 0 14px; }
+  .platz { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font: 700 34px var(--titel); background: var(--aubergine); color: var(--creme-hell); justify-self: center; }
+  .zeile:nth-child(1) .platz { background: var(--gold); color: var(--tinte); width: 72px; height: 72px; font-size: 40px; }
+  .zeile:nth-child(2) .platz { background: #c9c3cc; color: var(--tinte); }
+  .zeile:nth-child(3) .platz { background: #c98a55; color: var(--tinte); }
+  .bild { width: 74px; height: 74px; border-radius: 10px; background: #fff center / contain no-repeat; display: grid; place-items: center; font: 700 34px var(--titel); color: var(--aubergine); box-shadow: 0 3px 8px rgba(43,37,48,.18); }
+  .name { min-width: 0; }
+  .name b { display: block; font: 700 33px/1.1 var(--titel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name b.lang { font-size: 27px; }
+  .balken { margin-top: 10px; height: 12px; border-radius: 6px; background: rgba(81,72,89,.12); overflow: hidden; }
+  .balken i { display: block; height: 100%; border-radius: 6px; background: var(--gold); }
+  .name small { display: block; font: 400 21px var(--text); color: var(--aubergine); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zahl { text-align: right; }
+  .zahl b { display: block; font: 700 36px/1.05 var(--titel); white-space: nowrap; }
+  .zahl small { display: block; font: 400 20px var(--text); color: var(--aubergine); margin-top: 4px; white-space: nowrap; }
+  .fussnote { font: 400 18px/1.3 var(--text); color: var(--aubergine); padding: 4px 6px 0; }
+
+  /* Trend: Bewegung statt Platz */
+  .trend .zeile { grid-template-columns: 112px 74px 1fr 190px; padding-left: 14px; }
+  .bew { justify-self: center; min-width: 96px; height: 54px; padding: 0 12px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 27px var(--text); white-space: nowrap; }
+  .bew.hoch { background: var(--gruen); color: #fff; }
+  .bew.runter { background: var(--rot); color: #fff; }
+  .bew.gleich { background: rgba(81,72,89,.16); color: var(--aubergine); }
+  .bew.neu { background: var(--gold); color: var(--tinte); letter-spacing: .06em; }
+  .trend .platz-klein { font: 700 22px var(--titel); color: var(--aubergine); margin-right: 6px; }
+  .zahl b.plus { color: var(--gruen); } .zahl b.minus { color: var(--rot); } .zahl b.neutral { color: var(--aubergine); }
+  .bew.war { background: var(--aubergine); color: var(--creme-hell); font-size: 24px; }
+  /* Story 9:16: oben und unten je ein freier Streifen, dort liegen bei Instagram und WhatsApp Name, Fortschrittsbalken und Antwortfeld */
+  .folie.story { height: 1920px; padding: 210px 0 230px;
+    background: linear-gradient(var(--aubergine) 0 210px, transparent 210px), radial-gradient(900px 700px at 100% 85%, rgba(225,159,66,.18), transparent 60%), var(--creme); }
+  .folie.story .f-band { padding-top: 20px; }
+  .folie.story .f-titel { font-size: 92px; }
+  .folie.story .zeilen { gap: 14px; }
+  .folie.story .name b { font-size: 38px; }
+  .folie.story .name b.lang { font-size: 31px; }
+  .folie.story .bild { width: 86px; height: 86px; }
+  .folie.story .zeile { grid-template-columns: 78px 86px 1fr 190px; }
+  .folie.story .zahl b { font-size: 40px; }
+  .folie.story .f-fuss .seite { display: none; }
+  .raus-folie .zeilen { flex: none; }
+  .raus-folie .zeile { flex: none; height: 92px; }
+  .raus-folie .wenig .zeile { height: 118px; }
+  .raus-folie .wenig .bild { width: 92px; height: 92px; }
+  .raus-folie .wenig .zeile { grid-template-columns: 112px 92px 1fr 190px; }
+  .ausblick { flex: none; margin: auto 0; text-align: center; font: 700 34px/1.25 var(--titel); color: var(--aubergine); opacity: .75; padding: 20px 40px; }
+  .raus { flex: none; background: var(--aubergine); color: var(--creme-hell); border-radius: 18px; padding: 16px 26px 18px; font: 400 21px/1.35 var(--text); }
+  .raus strong { display: block; font: 700 17px var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  .raus span { white-space: nowrap; }
+  .raus span + span::before { content: " · "; color: var(--gold); white-space: normal; }
+
+  @media (max-width: 600px) { .leiste { position: static; } .serie { padding: 14px 10px; } }
+
+  /* ===== Bilder im Stil des Monatsrückblicks (dunkel, Creme, Gold) ===== */
+  .folie { color: var(--creme-hell);
+    background: radial-gradient(1100px 700px at 0% -10%, rgba(225,159,66,.20), transparent 60%),
+      radial-gradient(900px 650px at 110% 110%, rgba(33,68,76,.75), transparent 60%), var(--tinte); }
+  .f-band { background: none; padding: 54px 64px 26px; }
+  .f-band::after { left: 64px; right: auto; width: 120px; bottom: 6px; height: 6px; border-radius: 3px; }
+  .f-titel { font-size: 84px; color: var(--creme-hell); }
+  .f-unter { color: var(--creme); }
+  .f-unter b { color: var(--gold); }
+  .f-inhalt { padding-top: 26px; }
+  .zeile { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12); box-shadow: none; }
+  .platz { background: var(--tinte); color: var(--creme-hell); border: 3px solid var(--creme-hell); }
+  .name small, .zahl small { color: var(--creme); }
+  .balken { background: rgba(255,255,255,.1); }
+  /* Keine Schatten auf dunklem Grund: html2canvas zeichnet sie als harte Kästen */
+  .bild { box-shadow: none; }
+  /* Treppchen: Platz 1 bis 3 in Gold, Silber, Bronze wie im Monatsrückblick */
+  .folie:not(.trend) .zeile:nth-child(-n+3) { color: var(--tinte); border: 0; }
+  .folie:not(.trend) .zeile:nth-child(1) { background: linear-gradient(150deg, #fbe3a0, #e8b54a 55%, #c98a1e); }
+  .folie:not(.trend) .zeile:nth-child(2) { background: linear-gradient(150deg, #f4f5f7, #c9ced5 55%, #9aa2ac); }
+  .folie:not(.trend) .zeile:nth-child(3) { background: linear-gradient(150deg, #f3c9a2, #cf8c57 55%, #a3612f); }
+  .folie:not(.trend) .zeile:nth-child(-n+3) .platz { background: var(--tinte); color: var(--creme-hell); border-color: var(--tinte); }
+  .zeile:nth-child(1) .platz { color: var(--creme-hell); }
+  .folie:not(.trend) .zeile:nth-child(-n+3) small { color: rgba(43,37,48,.78); }
+  .folie:not(.trend) .zeile:nth-child(-n+3) .balken { background: rgba(43,37,48,.15); }
+  .folie:not(.trend) .zeile:nth-child(-n+3) .balken i { background: var(--tinte); }
+  /* Trend */
+  .bew.hoch { background: #2f7f86; color: #fff; }
+  .bew.runter { background: #c8493c; color: #fff; }
+  .bew.gleich { background: rgba(255,255,255,.12); color: var(--creme); }
+  .bew.war { background: rgba(255,255,255,.12); color: var(--creme-hell); }
+  .trend .platz-klein { color: var(--gold); }
+  .zahl b.plus { color: #8fd8de; } .zahl b.minus { color: #ffab9f; } .zahl b.neutral { color: var(--creme); }
+  .fussnote, .ausblick { color: var(--creme); }
+  .raus { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+  .f-fuss { color: var(--creme); }
+  .f-fuss .seite { color: var(--creme-hell); }
+  .f-fuss .seite i { color: var(--creme); }
+  .folie.story { background: radial-gradient(1100px 800px at 0% 0%, rgba(225,159,66,.20), transparent 60%),
+      radial-gradient(900px 800px at 110% 100%, rgba(33,68,76,.75), transparent 60%), var(--tinte); }
+  .folie.story .f-band { padding-top: 20px; }
+</style>
+</head>
+<body>
+{%- set flamme %}<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8604f" d="M12 2c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5.200.3 1.700 1 2.700 2 3.200C10 8.500 10.500 5 12 2z"/></svg>{% endset %}
+{%- set krone %}<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e19f42" d="M3 18h18l1-11-5.5 4L12 4l-4.5 7L2 7l1 11zm0 2h18v2H3z"/></svg>{% endset %}
+{%- set t = daten.trends %}
+{%- set serien = [
+  { k: "hotlist", name: "Hotlist (3 Monate)", symbol: flamme, ueber: "Hotlist · letzte 3 Monate", titel: "Unsere Hotlist", liste: daten.meist3, trend: t.hotlist,
+    unter: "<b>" + daten.zahlen3.abende + " Spieletreffen</b>, " + daten.zahlen3.partien + " Partien seit " + (t.hotlist.seit | datumKurz),
+    trendTitel: "Hotlist im Trend", trendUnter: "Heute gegenüber der Hotlist vor einem Monat (Stand " + (t.hotlist.bis | datumKurz(1)) + ")",
+    rausTitel: "Raus aus der Hotlist", rausUnter: "Diese Spiele waren vor einem Monat noch in der Hotlist", rausKaum: "zuletzt nur 1 Partie", rausNie: "zuletzt nicht gespielt", fussnote: "Nur Spiele mit mindestens 2 Partien." },
+  { k: "12-monate", name: "12 Monate", symbol: "", ueber: "Letzte 12 Monate", titel: "Unsere Top 10", liste: daten.meist12, trend: t.zwoelf,
+    unter: "<b>" + daten.zahlen12.abende + " Spieletreffen</b>, " + daten.zahlen12.partien + " Partien seit " + (t.zwoelf.seit | datumKurz),
+    trendTitel: "Top 10 im Trend", trendUnter: "Letzte 12 Monate gegenüber den 12 Monaten davor (" + ((t.zwoelf.von if t.zwoelf.von > daten.erstesDatum else daten.erstesDatum) | datumKurz) + "–" + (t.zwoelf.bis | datumKurz(1)) + ")",
+    rausTitel: "Raus aus den Top 10", rausUnter: "Diese Spiele waren in den 12 Monaten davor in den Top 10", rausKaum: "nicht mehr in der Liste", rausNie: "zuletzt nicht gespielt", fussnote: ("Aufgezeichnet wird seit " + (daten.erstesDatum | datumKurz) + "." if t.zwoelf.von < daten.erstesDatum else "") },
+  { k: "hall-of-fame", name: "Hall of Fame", symbol: krone, ueber: "Hall of Fame", titel: "Die meiste Spielzeit", liste: daten.hallOfFame, trend: t.ruhm,
+    unter: "<b>" + daten.chronik.abende + " Spieletreffen</b>, " + daten.chronik.partien + " Partien seit " + daten.hallOfFameSeit,
+    trendTitel: "Was sich getan hat", trendUnter: "Hall of Fame heute gegenüber dem Stand vom " + (t.ruhm.bis | datumKurz(1)) + ", dazu die Spielzeit der letzten 12 Monate",
+    rausTitel: "Raus aus der Hall of Fame", rausUnter: "Diese Spiele waren vor 12 Monaten in der Hall of Fame, rechts die Spielzeit seitdem", rausKaum: "", rausNie: "", fussnote: "" }
+] %}
+<header class="leiste">
+  <h1><a href="{{ '/socialmediacenter/' | url }}">‹ Social Media Center</a><small>Top 10 und Trends als Bilder, 1080 × 1350 Pixel (4:5)</small></h1>
+  <label>Liste <select id="auswahl">
+    {%- for s in serien %}{% if s.liste.length %}<option value="{{ s.k }}">{{ s.name }}</option>{% endif %}{% endfor %}
+  </select></label>
+  <button class="knopf" type="button" id="alle-teilen" hidden>Alle teilen</button>
+  <button class="knopf gold" type="button" id="alle-speichern">Alle herunterladen</button>
+</header>
+
+{%- macro fuss() %}
+<div class="f-fuss">
+  <img src="{{ '/assets/logo/logo-256.webp' | url }}" alt="">
+  <div class="adresse">boardgames-muenstereifel.de<small>Gezählt wird die Spielzeit: Partien × maximale Spieldauer</small></div>
+  <div class="seite"></div>
+</div>
+{%- endmacro %}
+{%- macro bild(spiel) %}
+{%- if spiel.bgg and spiel.bgg.cover %}<div class="bild" style="background-image: url('{{ spiel.bgg.cover | url }}')"></div>
+{%- else %}<div class="bild">{{ spiel.name | first | upper }}</div>{% endif %}
+{%- endmacro %}
+
+<main id="serien">
+  {%- for s in serien %}{% if s.liste.length %}
+  {%- set top = s.liste | batch(10) | first %}
+  {%- set hoechste = top[0].spielzeit %}
+  <section class="serie" data-liste="{{ s.k }}"{% if not loop.first %} hidden{% endif %}>
+
+    {#- Bild 1: die Top 10 (der Inhalt kommt am Ende noch einmal als Story 9:16) #}
+    {%- set top10Inhalt %}
+      <div class="f-band">
+        <div class="f-ueber">{{ s.symbol | safe }}{{ s.ueber }}</div>
+        <div class="f-titel">{{ s.titel }}</div>
+        <div class="f-unter">{{ s.unter | safe }}</div>
+      </div>
+      <div class="f-inhalt">
+        <ol class="zeilen">
+          {%- for e in top %}
+          <li class="zeile">
+            <span class="platz">{{ loop.index }}</span>
+            {{ bild(e.spiel) }}
+            <div class="name"><b{% if e.spiel.name.length > 22 %} class="lang"{% endif %}>{{ e.spiel.name }}</b>
+              <div class="balken"><i style="width: {{ ((e.spielzeit / hoechste * 100) | round(1)) if (hoechste and e.spielzeit) else 0 }}%"></i></div></div>
+            <div class="zahl"><b>{{ e.spielzeit | spielzeit or "–" }}</b><small>{{ e.partien }} {{ "Partie" if e.partien == 1 else "Partien" }}</small></div>
+          </li>
+          {%- endfor %}
+        </ol>
+        {%- if s.fussnote %}<p class="fussnote">{{ s.fussnote }}</p>{% endif %}
+      </div>
+      {{ fuss() }}
+    {%- endset %}
+    <div class="folie">{{ top10Inhalt | safe }}</div>
+
+    {#- Bild 2: Trend gegenüber dem Zeitraum davor #}
+    <div class="folie trend">
+      <div class="f-band">
+        <div class="f-ueber">{{ s.symbol | safe }}{{ s.ueber }} · Trend</div>
+        <div class="f-titel">{{ s.trendTitel }}</div>
+        <div class="f-unter">{{ s.trendUnter }}</div>
+      </div>
+      <div class="f-inhalt">
+        <ol class="zeilen">
+          {%- for e in s.trend.liste %}
+          {%- set diff = e.spielzeit - e.vorherSpielzeit %}
+          <li class="zeile">
+            {%- if not e.vorherPlatz %}<span class="bew neu">NEU</span>
+            {%- elif e.bewegung > 0 %}<span class="bew hoch">▲ {{ e.bewegung }}</span>
+            {%- elif e.bewegung < 0 %}<span class="bew runter">▼ {{ -e.bewegung }}</span>
+            {%- else %}<span class="bew gleich">=</span>{% endif %}
+            {{ bild(e.spiel) }}
+            <div class="name"><b{% if e.spiel.name.length > 20 %} class="lang"{% endif %}><span class="platz-klein">{{ e.platz }}.</span>{{ e.spiel.name }}</b>
+              <small>{% if e.vorherPlatz %}vorher Platz {{ e.vorherPlatz }}{% else %}{{ "neu dabei" if s.k != "hall-of-fame" else "neu entdeckt" }}{% endif %}</small></div>
+            {%- set pdiff = e.partien - e.vorherPartien %}
+            {%- set pbetrag = pdiff if pdiff > 0 else -pdiff %}
+            <div class="zahl">
+              <b class="{{ 'plus' if diff > 0 else ('minus' if diff < 0 else '') }}">{{ "+" if diff > 0 else ("−" if diff < 0 else "±") }}{{ (diff if diff > 0 else -diff) | spielzeit or "0 Min." }}</b>
+              <small>{{ "+" if pdiff > 0 else ("−" if pdiff < 0 else "±") }}{{ pbetrag }} {{ "Partie" if pbetrag == 1 else "Partien" }}</small>
+            </div>
+          </li>
+          {%- endfor %}
+        </ol>
+      </div>
+      {{ fuss() }}
+    </div>
+
+    {#- Bild 3: herausgefallene Spiele (nur wenn es welche gibt) #}
+    {%- if s.trend.raus.length %}
+    <div class="folie trend raus-folie">
+      <div class="f-band">
+        <div class="f-ueber">{{ s.symbol | safe }}{{ s.ueber }} · Trend</div>
+        <div class="f-titel">{{ s.rausTitel }}</div>
+        <div class="f-unter">{{ s.rausUnter }}</div>
+      </div>
+      <div class="f-inhalt">
+        <ol class="zeilen{{ ' wenig' if s.trend.raus.length <= 5 }}">
+          {%- for r in s.trend.raus %}
+          {%- set diff = r.jetztSpielzeit - r.spielzeit %}
+          {%- set pdiff = r.jetztPartien - r.partien %}
+          {%- set pbetrag = pdiff if pdiff > 0 else -pdiff %}
+          <li class="zeile">
+            <span class="bew war">war {{ r.vorherPlatz }}.</span>
+            {{ bild(r.spiel) }}
+            <div class="name"><b{% if r.spiel.name.length > 20 %} class="lang"{% endif %}>{{ r.spiel.name }}</b>
+              <small>{% if r.platzJetzt %}jetzt Platz {{ r.platzJetzt }}{% elif r.jetztPartien %}{{ s.rausKaum }}{% else %}{{ s.rausNie }}{% endif %}</small></div>
+            {#- Freundlich statt rot: Hotlist und 12 Monate zeigen die Spielzeit von damals, die Hall of Fame die Spielzeit seitdem #}
+            <div class="zahl">
+              {%- if s.k == "hall-of-fame" %}
+              <b class="{{ 'plus' if diff > 0 }}">{{ ("+" + (diff | spielzeit)) if diff > 0 else "–" }}</b>
+              <small>{% if pdiff > 0 %}+{{ pdiff }} {{ "Partie" if pdiff == 1 else "Partien" }} seitdem{% else %}seitdem nicht gespielt{% endif %}</small>
+              {%- else %}
+              <b class="neutral">{{ r.spielzeit | spielzeit or "–" }}</b>
+              <small>vorher, {{ r.partien }} {{ "Partie" if r.partien == 1 else "Partien" }}</small>
+              {%- endif %}
+            </div>
+          </li>
+          {%- endfor %}
+        </ol>
+        <p class="ausblick">Vielleicht ja bald wieder bei uns auf dem Tisch?</p>
+      </div>
+      {{ fuss() }}
+    </div>
+    {%- endif %}
+
+    {#- Story 9:16 (1080 × 1920): die Top 10 mit freien Rändern oben und unten für die Bedienelemente von Instagram und WhatsApp #}
+    <div class="folie story">{{ top10Inhalt | safe }}</div>
+  </section>
+  {%- endif %}{% endfor %}
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var auswahl = document.getElementById("auswahl");
+  var serien = Array.prototype.slice.call(document.querySelectorAll(".serie"));
+  if (!serien.length) return;
+  var kannTeilen = !!(navigator.canShare && window.File && (function () {
+    try { return navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }); } catch (e) { return false; }
+  })());
+  if (kannTeilen) document.getElementById("alle-teilen").hidden = false;
+
+  // Jede Folie bekommt Rahmen (Vorschau), Seitenzahl und Knöpfe
+  serien.forEach(function (serie) {
+    var folien = Array.prototype.slice.call(serie.querySelectorAll(":scope > .folie"));
+    var beitrag = folien.filter(function (f) { return !f.classList.contains("story"); }).length;  // Story zählt nicht zum Karussell
+    folien.forEach(function (folie, n) {
+      var story = folie.classList.contains("story");
+      var platz = document.createElement("div");
+      platz.className = "folie-platz";
+      platz.innerHTML = '<div class="folie-rahmen' + (story ? " hoch" : "") + '"></div><div class="folie-nr">'
+        + (story ? "Story 9:16 (1080 × 1920)" : "Bild " + (n + 1) + " von " + beitrag) + '</div><div class="knoepfe">'
+        + '<button class="knopf" type="button" data-speichern>Herunterladen</button>'
+        + (kannTeilen ? '<button class="knopf" type="button" data-teilen>Teilen</button>' : "") + "</div>";
+      serie.insertBefore(platz, folie);
+      platz.firstChild.appendChild(folie);
+      if (!story) folie.querySelector(".seite").innerHTML = (n + 1) + "<i> / " + beitrag + "</i>";
+    });
+  });
+
+  function skaliere() {
+    var breite = Math.min(window.innerWidth - 40, 400);
+    document.documentElement.style.setProperty("--s", (breite / 1080).toFixed(4));
+  }
+  function aktuelleSerie() { return serien.find(function (s) { return !s.hidden; }); }
+  function zeige(k) {
+    if (!serien.some(function (s) { return s.getAttribute("data-liste") === k; })) k = serien[0].getAttribute("data-liste");
+    auswahl.value = k;
+    serien.forEach(function (s) { s.hidden = s.getAttribute("data-liste") !== k; });
+  }
+
+  // ---------- Bilder erzeugen ----------
+  var h2cLaden;
+  function ladeH2c() {
+    h2cLaden = h2cLaden || new Promise(function (ok, fehler) {
+      var s = document.createElement("script");
+      s.src = "{{ '/assets/html2canvas.min.js' | url }}";
+      s.onload = ok; s.onerror = function () { h2cLaden = null; fehler(new Error("html2canvas nicht geladen")); };
+      document.head.appendChild(s);
+    });
+    return h2cLaden;
+  }
+  async function bild(folie) {
+    await ladeH2c();
+    await document.fonts.ready;
+    folie.setAttribute("data-jetzt", "");
+    try {
+      var leinwand = await html2canvas(folie, {
+        width: 1080, height: folie.classList.contains("story") ? 1920 : 1350, scale: 1, useCORS: true, backgroundColor: "#2b2530", logging: false,
+        onclone: function (doc) { doc.querySelector(".folie[data-jetzt]").style.transform = "none"; },
+      });
+    } finally { folie.removeAttribute("data-jetzt"); }
+    var blob = await new Promise(function (ok) { leinwand.toBlob(ok, "image/png"); });
+    var serie = folie.closest(".serie");
+    var name = folie.classList.contains("story") ? "story" : folie.classList.contains("raus-folie") ? "raus" : folie.classList.contains("trend") ? "trend" : "top10";
+    return new File([blob], serie.getAttribute("data-liste") + "-" + name + ".png", { type: "image/png" });
+  }
+  function herunterladen(datei) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(datei);
+    a.download = datei.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+  async function mitKnopf(knopf, folien, teilen) {
+    var text = knopf.textContent;
+    knopf.disabled = true; knopf.textContent = "Wird erstellt …";
+    try {
+      var dateien = [];
+      for (var i = 0; i < folien.length; i++) {
+        var d = await bild(folien[i]);
+        if (teilen) dateien.push(d); else { herunterladen(d); await new Promise(function (ok) { setTimeout(ok, 350); }); }
+      }
+      if (teilen) await navigator.share({ files: dateien, title: "Unsere Top 10" });
+    } catch (e) {
+      if (!e || e.name !== "AbortError") { alert("Die Bilder konnten nicht erstellt werden. Bitte stattdessen einen Screenshot machen."); console.error(e); }
+    }
+    knopf.disabled = false; knopf.textContent = text;
+  }
+  document.getElementById("serien").addEventListener("click", function (e) {
+    var k = e.target.closest("[data-speichern], [data-teilen]");
+    if (!k) return;
+    mitKnopf(k, [k.closest(".folie-platz").querySelector(".folie")], k.hasAttribute("data-teilen"));
+  });
+  // „Alle“ = das Karussell für einen Beitrag, ohne die Story (die hat ein anderes Format)
+  var alle = function () { return Array.prototype.slice.call(aktuelleSerie().querySelectorAll(".folie:not(.story)")); };
+  document.getElementById("alle-speichern").addEventListener("click", function (e) { mitKnopf(e.currentTarget, alle(), false); });
+  document.getElementById("alle-teilen").addEventListener("click", function (e) { mitKnopf(e.currentTarget, alle(), true); });
+
+  auswahl.addEventListener("change", function () {
+    zeige(auswahl.value);
+    history.replaceState(null, "", "?liste=" + encodeURIComponent(auswahl.value));
+  });
+  window.addEventListener("resize", skaliere);
+  skaliere();
+  zeige(new URLSearchParams(location.search).get("liste"));
+})();
+</script>
+</body>
+</html>

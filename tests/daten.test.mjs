@@ -6,7 +6,7 @@ import path from "node:path";
 import http from "node:http";
 import { spawn } from "node:child_process";
 import writeExcelFile from "write-excel-file/node";
-import { ladeDaten, leseDatum, leseUhrzeit, monateZurueck, rangliste, slug } from "../skripte/lib/daten.mjs";
+import { ladeDaten, leseDatum, leseUhrzeit, monateZurueck, rangliste, slug, trendListe } from "../skripte/lib/daten.mjs";
 import { leseThings, leseSuche } from "../skripte/lib/bgg.mjs";
 
 const tabelle = (sheet, zeilen) => ({ sheet, data: zeilen.map((z) => z.map((value) => (value === null ? null : { value }))) });
@@ -83,6 +83,30 @@ test("Fehler in den Listen brechen nichts ab, sondern werden zu Warnungen", asyn
   assert.equal(d.alleSpiele.find((s) => s.name === "Gut").bgg.maxSpieler, 4);
 });
 
+test("Gleiche BGG-ID ist dasselbe Spiel, auch bei verschiedenen Namen; ohne ID zählt der Name", async () => {
+  const ordner = await testOrdner({
+    spiele: [KOPF_SPIELE, ["Turbo", "1001", null, null, null, null], ["Magical", 1001, "Ja", "Familie", null, null], ["Ohne A", null, null, null, null, null], ["Ohne B", null, null, null, null, null], ["Anderes", "1002", null, null, null, null]],
+    partien: [["Datum", "Spiel"], ["01.09.2026", "Magical"], ["01.10.2026", "turbo"], ["01.10.2026", "Ohne A"], ["01.10.2026", "Ohne B"], ["01.10.2026", "Anderes"]],
+    termine: [KOPF_TERMINE],
+    cache: { spiele: { 1001: { name: "Magical", maxDauer: 30 }, 1002: { name: "Anderes", maxDauer: 45 } } },
+  });
+  await writeExcelFile([
+    tabelle("Spiele im Fokus", [["Spiel", "Datum", "Einleitung", "Freigegeben"], ["Magical", "02.10.2026", "Text", "Ja"]]),
+    tabelle("Stimmen", [["Spiel", "Mitglied", "Note"], ["Turbo", null, 6], ["Magical", null, 8]]),
+  ]).toFile(path.join(ordner, "fokus.xlsx"));
+  const d = await ladeDaten({ ordner, heute: "2026-10-30" });
+  assert.deepEqual(d.alleSpiele.map((s) => s.name), ["Anderes", "Ohne A", "Ohne B", "Turbo"]);
+  assert.deepEqual(d.meist12.map((r) => [r.spiel.name, r.partien, r.spielzeit]), [["Turbo", 2, 60], ["Anderes", 1, 45], ["Ohne A", 1, null], ["Ohne B", 1, null]]);
+  // Zusammen in der Hotlist (ab 2 Partien) und keine Premiere, weil das Spiel im September schon da war
+  assert.deepEqual(d.meist3.map((r) => r.spiel.name), ["Turbo"]);
+  assert.deepEqual(d.letzterAbend.premieren.sort(), ["anderes", "ohne-a", "ohne-b"]);
+  assert.equal(d.chronik.spiele, 4);
+  const turbo = d.alleSpiele.find((s) => s.name === "Turbo");
+  assert.deepEqual([turbo.sammlung, turbo.kategorie, turbo.partienGesamt], [true, "Familie", 2]);
+  assert.deepEqual([d.fokus[0].spiel.name, d.fokus[0].stimmen, d.fokus[0].schnitt], ["Turbo", 2, "7,0"]);
+  assert.match(d.warnungen.join("\n"), /„Turbo“ und „Magical“ haben dieselbe BGG-ID 1001 und zählen als ein Spiel/);
+});
+
 test("Fehlende Dateien und vergangene Termine: Die Seite bleibt baubar", async () => {
   const d = await ladeDaten({ ordner: fs.mkdtempSync(path.join(os.tmpdir(), "bgg-leer-")), heute: "2026-10-30" });
   assert.equal(d.termine.length, 0);
@@ -121,9 +145,10 @@ test("Termine: Kosten je Art, Uhrzeit und Ort dürfen noch fehlen", async () => 
 test("Spiel im Fokus: nur Freigegebenes, Verteilung, Kürzel zählen einmal", async () => {
   const ordner = await testOrdner({ spiele: [KOPF_SPIELE, ["Mycelia", null, null, null, null, null]], partien: [["Datum", "Spiel"]], termine: [KOPF_TERMINE] });
   await writeExcelFile([
-    tabelle("Spiele im Fokus", [["Spiel", "Datum", "Einleitung", "Einordnung", "Thema", "Material", "Für wen", "Für wen nicht", "Positiv", "Negativ", "Fazit", "Freigegeben"],
-      ["Mycelia", "08.11.2026", "Text", null, "Wald\nGöttin", null, "Alle", "Profis", "Gut\n- Kurz", null, "Schön", "Ja"],
-      ["Entwurf", "09.11.2026", "Noch nicht fertig", null, null, null, null, null, null, null, null, null]]),
+    tabelle("Spiele im Fokus", [["Spiel", "Datum", "Einleitung", "Einordnung", "Thema", "Material", "Für wen", "Für wen nicht", "Positiv", "Negativ", "Fazit", "Geeignet für", "Deutscher Verlag", "Freigegeben"],
+      ["Mycelia", "08.11.2026", "Text", null, "Wald\nGöttin", null, "Alle", "Profis", "Gut\n- Kurz", null, "Schön",
+        "Familienspieler: gut\nKennerspieler: bedingt – zum Aufwärmen - kurz\nExpertenspieler: eher nicht\nKinder: vielleicht\nOhne Doppelpunkt", " Kosmos ", "Ja"],
+      ["Entwurf", "09.11.2026", "Noch nicht fertig", null, null, null, null, null, null, null, null, null, null, null]]),
     tabelle("Stimmen", [["Spiel", "Mitglied", "Note"], ["Mycelia", null, 8], ["Mycelia", "m01", 3], ["Mycelia", "M01", 6], ["Mycelia", null, 11]]),
     tabelle("O-Töne", [["Spiel", "Name", "Zitat", "Freigegeben"], ["Mycelia", "MF", "Schön", "Ja"], ["Mycelia", "XY", "Geheim", null]]),
   ]).toFile(path.join(ordner, "fokus.xlsx"));
@@ -138,7 +163,16 @@ test("Spiel im Fokus: nur Freigegebenes, Verteilung, Kürzel zählen einmal", as
   assert.equal(f.zusammenfassung, "Text");
   assert.deepEqual(f.abschnitte, [{ titel: "Thema", absaetze: ["Wald", "Göttin"] }]);
   assert.deepEqual([f.fuerWen, f.fazit], ["Alle", ["Schön"]]);
+  // Nur für die Bilder zum Teilen: Einschätzung je Gruppe und deutscher Verlag
+  assert.deepEqual(f.geeignet, [
+    { gruppe: "Familienspieler", stufe: "gut", grund: "" },
+    { gruppe: "Kennerspieler", stufe: "bedingt", grund: "zum Aufwärmen – kurz" },
+    { gruppe: "Expertenspieler", stufe: "nein", grund: "" },
+  ]);
+  assert.equal(f.deutscherVerlag, "Kosmos");
   const text = d.warnungen.join("\n");
+  assert.match(text, /„Kinder: vielleicht“ bei Geeignet für verstehe ich nicht/);
+  assert.match(text, /„Ohne Doppelpunkt“ bei Geeignet für verstehe ich nicht/);
   assert.match(text, /M01 hat bei „Mycelia“ mehrfach abgestimmt/);
   assert.match(text, /Note muss eine ganze Zahl von 1 bis 10 sein/);
   const e = await ladeDaten({ ordner, heute: "2026-10-30", entwurf: true });
@@ -301,4 +335,14 @@ test("BGG fällt aus: Cache bleibt erhalten, Skript endet ohne Fehler, Token ers
   assert.equal(ausgabe.code, 0);
   assert.ok(!ausgabe.text.includes(geheim));
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ordner, "daten/bgg-cache.json"), "utf8")), alt);
+});
+
+test("Trend: Plätze gegenüber vorher, neu dabei und herausgefallen", () => {
+  const r = (...k) => k.map((schluessel) => ({ schluessel, partien: 2 }));
+  const t = trendListe(r("a", "b", "c"), r("b", "x", "a", "c"), 3);
+  assert.deepEqual(t.liste.map((e) => [e.schluessel, e.vorherPlatz, e.bewegung]), [["a", 3, 2], ["b", 1, -1], ["c", 4, 1]]);
+  assert.deepEqual(t.raus.map((e) => [e.schluessel, e.vorherPlatz, e.platzJetzt]), [["x", 2, null]]);
+  assert.equal(trendListe(r("n"), r("a")).liste[0].bewegung, null);
+  const h = trendListe([], [{ schluessel: "x", partien: 3, spielzeit: 90 }], 10, [{ schluessel: "x", partien: 1, spielzeit: 30 }]);
+  assert.deepEqual([h.raus[0].platzJetzt, h.raus[0].jetztPartien, h.raus[0].jetztSpielzeit], [null, 1, 30]);
 });

@@ -100,7 +100,7 @@ export function rangliste(partien, abDatum, maxDauer) {
   const zaehler = new Map();
   for (const p of partien) {
     if (abDatum && p.datum < abDatum) continue;
-    const z = zaehler.get(p.schluessel) ?? { schluessel: p.schluessel, partien: 0, zuletzt: "" };
+    const z = zaehler.get(p.schluessel) ?? { schluessel: p.schluessel, name: p.name ?? p.schluessel, partien: 0, zuletzt: "" };
     z.partien += 1;
     if (p.datum > z.zuletzt) z.zuletzt = p.datum;
     zaehler.set(p.schluessel, z);
@@ -108,8 +108,32 @@ export function rangliste(partien, abDatum, maxDauer) {
   const liste = [...zaehler.values()];
   if (maxDauer) for (const z of liste) z.spielzeit = maxDauer(z.schluessel) ? z.partien * maxDauer(z.schluessel) : null;
   return liste.sort(
-    (a, b) => (b.spielzeit ?? -1) - (a.spielzeit ?? -1) || b.partien - a.partien || b.zuletzt.localeCompare(a.zuletzt) || a.schluessel.localeCompare(b.schluessel)
+    (a, b) => (b.spielzeit ?? -1) - (a.spielzeit ?? -1) || b.partien - a.partien || b.zuletzt.localeCompare(a.zuletzt) || namensSchluessel(a.name).localeCompare(namensSchluessel(b.name))
   );
+}
+
+// Trend einer Rangliste: die ersten „anzahl“ Plätze von „aktuell“ mit ihrem Platz in „vorher“ (null = neu dabei)
+// und die Spiele, die vorher unter den ersten „anzahl“ waren und jetzt herausgefallen sind.
+// „alleJetzt“: ungefilterte aktuelle Rangliste, damit herausgefallene Spiele ihre jetzigen Partien behalten (Hotlist zählt erst ab 2 Partien)
+export function trendListe(aktuell, vorher, anzahl = 10, alleJetzt = aktuell) {
+  const platzVorher = new Map(vorher.map((r, i) => [r.schluessel, i + 1]));
+  const spielzeitVorher = new Map(vorher.map((r) => [r.schluessel, r.spielzeit ?? null]));
+  const partienVorher = new Map(vorher.map((r) => [r.schluessel, r.partien]));
+  const top = aktuell.slice(0, anzahl);
+  const liste = top.map((r, i) => {
+    const vorherPlatz = platzVorher.get(r.schluessel) ?? null;
+    return { ...r, platz: i + 1, vorherPlatz, bewegung: vorherPlatz === null ? null : vorherPlatz - (i + 1),
+      vorherSpielzeit: spielzeitVorher.get(r.schluessel) ?? 0, vorherPartien: partienVorher.get(r.schluessel) ?? 0 };
+  });
+  const jetzt = new Map(aktuell.map((r, i) => [r.schluessel, i + 1]));
+  const imTop = new Set(top.map((r) => r.schluessel));
+  const raus = vorher.slice(0, anzahl).filter((r) => !imTop.has(r.schluessel))
+    .map((r) => {
+      const j = alleJetzt.find((a) => a.schluessel === r.schluessel);
+      return { ...r, vorherPlatz: platzVorher.get(r.schluessel), platzJetzt: jetzt.get(r.schluessel) ?? null,
+        jetztPartien: j?.partien ?? 0, jetztSpielzeit: j?.spielzeit ?? 0 };
+    });
+  return { liste, raus };
 }
 
 export async function leseBlatt(pfad, blatt, warnungen, pflicht = true) {
@@ -160,27 +184,40 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     if (fs.existsSync(pfad("id-vorschlaege.json"))) vorschlaege = JSON.parse(fs.readFileSync(pfad("id-vorschlaege.json"), "utf8"));
   } catch { /* Vorschläge sind nur eine Hilfe */ }
 
-  // Spieleliste
+  // Spieleliste. Ein Spiel ist, was dieselbe BGG-ID hat: Der Schlüssel ist „id:<BGG-ID>“, nur ohne ID gilt der Name.
+  // Mehrere Zeilen mit derselben ID (z. B. deutscher und englischer Name) sind ein Spiel. Es heißt wie in der obersten Zeile.
   const spiele = new Map();
+  const nachName = new Map(); // jede Schreibweise aus spiele.xlsx -> Spiel
+  const weitereNamen = new Map(); // Spiel -> zusätzliche Schreibweisen
+  const schluesselVon = (name) => nachName.get(namensSchluessel(name))?.schluessel ?? `name:${namensSchluessel(name)}`;
   for (const z of await leseBlatt(pfad("spiele.xlsx"), null, warnungen)) {
     const name = String(z["Spiel"] ?? "").trim();
     if (!name) { warnungen.push(`spiele.xlsx, Zeile ${z._zeile}: Spielname fehlt.`); continue; }
-    const schluessel = namensSchluessel(name);
-    if (spiele.has(schluessel)) { warnungen.push(`spiele.xlsx, Zeile ${z._zeile}: „${name}“ steht doppelt in der Liste.`); continue; }
+    if (nachName.has(namensSchluessel(name))) { warnungen.push(`spiele.xlsx, Zeile ${z._zeile}: „${name}“ steht doppelt in der Liste.`); continue; }
     const rohId = z["BGG-ID"];
     let bggId = null;
     if (rohId !== null && rohId !== "") {
       if (/^\d+$/.test(String(rohId).trim())) bggId = String(rohId).trim();
       else warnungen.push(`spiele.xlsx, Zeile ${z._zeile}: „${rohId}“ ist keine gültige BGG-ID (nur Ziffern).`);
     }
-    spiele.set(schluessel, {
+    const schluessel = bggId ? `id:${bggId}` : `name:${namensSchluessel(name)}`;
+    const zeile = {
       name, schluessel, bggId,
       sammlung: ja(z["Sammlung"]), kategorie: z["Kategorie"] ? String(z["Kategorie"]).trim() : "",
       neu: ja(z["Neu"]), verkauf: ja(z["Im Verkauf"]),
-    });
+    };
+    const vorhanden = spiele.get(schluessel);
+    if (vorhanden) {
+      for (const feld of ["sammlung", "kategorie", "neu", "verkauf"]) vorhanden[feld] ||= zeile[feld];
+      weitereNamen.set(vorhanden, [...(weitereNamen.get(vorhanden) ?? []), name]);
+    } else spiele.set(schluessel, zeile);
+    nachName.set(namensSchluessel(name), vorhanden ?? zeile);
+  }
+  for (const [s, namen] of weitereNamen) {
+    warnungen.push(`spiele.xlsx: ${[s.name, ...namen].map((n) => `„${n}“`).join(" und ")} haben dieselbe BGG-ID ${s.bggId} und zählen als ein Spiel („${s.name}“). Sind es verschiedene Spiele, ist eine der IDs falsch.`);
   }
   const neuesSpiel = (name) => {
-    const schluessel = namensSchluessel(name);
+    const schluessel = schluesselVon(name);
     if (!spiele.has(schluessel)) {
       spiele.set(schluessel, { name: String(name).trim(), schluessel, bggId: null, sammlung: false, kategorie: "", neu: false, verkauf: false, nichtInListe: true });
     }
@@ -194,7 +231,8 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     const name = String(z["Spiel"] ?? "").trim();
     if (!datum) { warnungen.push(`partien.xlsx, Zeile ${z._zeile}: Das Datum „${z["Datum"] ?? ""}“ ist ungültig. Die Zeile wurde übersprungen.`); continue; }
     if (!name) { warnungen.push(`partien.xlsx, Zeile ${z._zeile}: Der Spielname fehlt. Die Zeile wurde übersprungen.`); continue; }
-    partien.push({ datum, schluessel: neuesSpiel(name).schluessel });
+    const spiel = neuesSpiel(name);
+    partien.push({ datum, schluessel: spiel.schluessel, name: spiel.name });
   }
 
   // BGG-Daten zuordnen
@@ -227,6 +265,19 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
   const meist3 = rangliste(partien, monateZurueck(heute, 3), maxDauer).filter((r) => r.partien > 1).map(mitSpiel);
   // Hall of Fame: die meiste Spielzeit seit Beginn der Aufzeichnung (wie Hotlist: Partien × maximale Dauer)
   const hallOfFame = rangliste(partien, null, maxDauer).slice(0, 10).map(mitSpiel);
+  // Trends: gleiche Liste zu einem früheren Zeitpunkt (Hotlist: Stand vor einem Monat, also die 3 Monate bis vor einem Monat,
+  // 12 Monate: 12 Monate davor, Hall of Fame: Stand vor 12 Monaten)
+  const zwischen = (von, bis) => partien.filter((p) => (!von || p.datum >= von) && p.datum < bis);
+  const ab1 = monateZurueck(heute, 1), ab3 = monateZurueck(heute, 3), ab4 = monateZurueck(heute, 4), ab12 = monateZurueck(heute, 12), ab24 = monateZurueck(heute, 24);
+  const zahlenZwischen = (von, bis) => { const a = zwischen(von, bis); return { partien: a.length, abende: new Set(a.map((p) => p.datum)).size }; };
+  const trends = {
+    hotlist: { ...trendListe(meist3, rangliste(zwischen(ab4, ab1), null, maxDauer).filter((r) => r.partien > 1), 10, rangliste(partien, ab3, maxDauer)), seit: ab3, von: ab4, bis: ab1, zahlen: zahlenZwischen(ab4, ab1) },
+    zwoelf: { ...trendListe(meist12, rangliste(zwischen(ab24, ab12), null, maxDauer)), seit: ab12, von: ab24, bis: ab12, zahlen: zahlenZwischen(ab24, ab12) },
+    ruhm: { ...trendListe(rangliste(partien, null, maxDauer), rangliste(zwischen(null, ab12), null, maxDauer)), von: null, bis: ab12, zahlen: zahlenZwischen(null, ab12) },
+  };
+  for (const t of Object.values(trends)) {
+    t.liste = t.liste.map(mitSpiel); t.raus = t.raus.map(mitSpiel);
+  }
   const erstesDatum = partien.reduce((min, p) => (!min || p.datum < min ? p.datum : min), "");
   const hallOfFameSeit = erstesDatum ? `${MONATE_LANG[Number(erstesDatum.slice(5, 7)) - 1]} ${erstesDatum.slice(0, 4)}` : "";
   const abende = [...new Set(partien.map((p) => p.datum))].sort();
@@ -327,6 +378,27 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
   // Stimmen stehen einzeln in der Liste, optional mit neutralem Kürzel (M01 …). Die Seite zeigt nur die Verteilung.
   const stimmenZeilen = await leseBlatt(pfad("fokus.xlsx"), "Stimmen", warnungen, false);
   const otonZeilen = await leseBlatt(pfad("fokus.xlsx"), "O-Töne", warnungen, false);
+  // Erste Sätze des Fazits, höchstens etwa 160 Zeichen (mindestens ein ganzer Satz)
+  const kurzFazit = (absatz) => {
+    if (!absatz) return "";
+    let text = "";
+    for (const satz of absatz.split(/(?<=[.!?])\s+/)) {
+      if (text && (text + " " + satz).length > 160) break;
+      text = text ? `${text} ${satz}` : satz;
+    }
+    return text;
+  };
+  // Bekannte Gruppen bekommen die Schreibweise und Reihenfolge der Einordnungen, unbekannte bleiben dahinter in ihrer Reihenfolge
+  const reiheNachEinordnung = (liste) => {
+    const namen = [...einordnungen.keys()];
+    return liste
+      .map((g, i) => {
+        const nr = namen.indexOf(namensSchluessel(g.gruppe));
+        return { ...g, gruppe: nr >= 0 ? einordnungen.get(namen[nr]).name : g.gruppe, rang: nr >= 0 ? nr : namen.length + i };
+      })
+      .sort((a, b) => a.rang - b.rang)
+      .map(({ rang, ...g }) => g);
+  };
   const punkte = (wert) => String(wert ?? "").split(/\r?\n/).map((s) => s.replace(/^\s*[-–•*]\s*/, "").trim()).filter(Boolean);
   const fokus = [];
   for (const z of await leseBlatt(pfad("fokus.xlsx"), "Spiele im Fokus", warnungen, false)) {
@@ -334,10 +406,10 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     const einleitung = String(z["Einleitung"] ?? z["Zusammenfassung"] ?? "").trim();
     if (!z["Spiel"] || !einleitung) { warnungen.push(`fokus.xlsx, Zeile ${z._zeile}: Spiel oder Einleitung fehlt.`); continue; }
     const name = String(z["Spiel"]).trim();
-    const schluessel = namensSchluessel(name);
+    const schluessel = schluesselVon(name);
     const ohneKuerzel = [];
     const proMitglied = new Map();
-    for (const s of stimmenZeilen.filter((s) => namensSchluessel(s["Spiel"]) === schluessel)) {
+    for (const s of stimmenZeilen.filter((s) => schluesselVon(s["Spiel"]) === schluessel)) {
       const note = Number(s["Note"]);
       if (!Number.isInteger(note) || note < 1 || note > 10) { warnungen.push(`fokus.xlsx (Stimmen), Zeile ${s._zeile}: Die Note muss eine ganze Zahl von 1 bis 10 sein.`); continue; }
       const mitglied = String(s["Mitglied"] ?? "").trim().toUpperCase();
@@ -354,7 +426,7 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     const schnitt = noten.length ? noten.reduce((a, n) => a + n, 0) / noten.length : null;
     const datum = leseDatum(z["Datum"]) ?? "";
     const otoene = otonZeilen
-      .filter((o) => namensSchluessel(o["Spiel"]) === schluessel && o["Zitat"] && (entwurf || ja(o["Freigegeben"])))
+      .filter((o) => schluesselVon(o["Spiel"]) === schluessel && o["Zitat"] && (entwurf || ja(o["Freigegeben"])))
       .map((o) => ({ name: String(o["Name"] ?? "").trim(), zitat: String(o["Zitat"]).trim() }));
     const passtFuer = punkte(z["Einordnung"]).map((e) => findeEinordnung(e, `fokus.xlsx, Zeile ${z._zeile}`)).filter(Boolean);
     fokus.push({
@@ -368,13 +440,26 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
         .filter((a) => a.absaetze.length),
       fuerWen: punkte(z["Für wen"]).join(" "), // nur in der Kurzfassung auf der Startseite
       fazit: punkte(z["Fazit"]),
+      fazitKurz: kurzFazit(punkte(z["Fazit"])[0]), // die ersten Sätze, für die Bilder zum Teilen
       positiv: punkte(z["Positiv"]), negativ: punkte(z["Negativ"]),
+      deutscherVerlag: z["Deutscher Verlag"] ? String(z["Deutscher Verlag"]).trim() : "", // nur für die Bilder zum Teilen
+      // „Geeignet für“: je Zeile „Gruppe: gut|bedingt|eher nicht – kurzer Grund“. Nur für die Bilder zum Teilen.
+      // Die Bilder zeigen die Gruppen als Zeitstrahl, deshalb in der Reihenfolge der Einordnungen (von Kindern bis Experten).
+      geeignet: reiheNachEinordnung(punkte(z["Geeignet für"]).map((zeile) => {
+        const m = zeile.match(/^(.+?):\s*(.+)$/);
+        const [stufeText, ...grund] = m ? m[2].split(/\s+[–-]\s+/) : [];
+        const stufe = !m ? null : /^(gut|sehr gut|ja)\b/i.test(stufeText) ? "gut" : /^(bedingt|teils|teilweise)\b/i.test(stufeText) ? "bedingt" : /^(eher nicht|nein|nicht)\b/i.test(stufeText) ? "nein" : null;
+        if (!stufe) { warnungen.push(`fokus.xlsx, Zeile ${z._zeile}: „${zeile}“ bei Geeignet für verstehe ich nicht. Schreib z. B. „Familienspieler: gut“, „Kennerspieler: bedingt – zum Aufwärmen“ oder „Expertenspieler: eher nicht“.`); return null; }
+        return { gruppe: m[1].trim(), stufe, grund: grund.join(" – ").trim() };
+      }).filter(Boolean)),
       stimmen: noten.length, verteilung, otoene,
       schnitt: schnitt === null ? null : schnitt.toFixed(1).replace(".", ","),
       schnittZahl: schnitt,
     });
   }
   fokus.sort((a, b) => b.datum.localeCompare(a.datum));
+  // Für den Zeitstrahl auf den Bildern zum Teilen: Einschätzung nach Gruppe, z. B. stufen["Kennerspieler"] = "bedingt"
+  for (const f of fokus) f.stufen = Object.fromEntries(f.geeignet.map((g) => [g.gruppe, g.stufe]));
 
   // Empfehlungen: bewertete Spiele erscheinen in jeder ihrer Einordnungen, dazu kurze Tipps ohne Bewertung
   for (const f of [...fokus].sort((a, b) => (b.schnittZahl ?? 0) - (a.schnittZahl ?? 0))) {
@@ -430,7 +515,7 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     const m = fotoMasse[datei];
     if (!m) { warnungen.push(`${wo}: Das Foto „${datei}“ ist noch nicht aufbereitet (node skripte/fotos.mjs).`); continue; }
     const name = String(z["Spiel"] ?? "").trim();
-    const spiel = name ? spiele.get(namensSchluessel(name)) : null;
+    const spiel = name ? spiele.get(schluesselVon(name)) : null;
     if (name && !spiel) warnungen.push(`${wo}: Das Spiel „${name}“ steht nicht in spiele.xlsx. Das Foto erscheint ohne Verweis auf eine Spielseite.`);
     const beschreibung = String(z["Beschreibung"] ?? "").trim();
     if (!beschreibung) warnungen.push(`${wo}: Für „${datei}“ fehlt die Beschreibung. Sie ist für Menschen wichtig, die das Foto nicht sehen können.`);
@@ -472,6 +557,7 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     termineSpaeterAnzahl: termineNachMonat.slice(3).reduce((n, m) => n + m.termine.length, 0),
     chronik: { partien: partien.length, spiele: new Set(partien.map((p) => p.schluessel)).size, abende: abende.length, seit: hallOfFameSeit },
     meist12, meist3, hallOfFame, hallOfFameSeit,
+    trends, erstesDatum,
     zahlen12: zaehle(monateZurueck(heute, 12)), zahlen3: zaehle(monateZurueck(heute, 3)),
     letzterAbend: letzterAbend ? (() => {
       const schluessel = [...new Set(partien.filter((p) => p.datum === letzterAbend).map((p) => p.schluessel))];

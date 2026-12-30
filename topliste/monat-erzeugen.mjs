@@ -3,12 +3,13 @@
 // Spielzeit = Partien × maximale Spieldauer laut BGG (wie auf der Website und in boardgames.html).
 // Themen und Mechaniken kommen aus daten/bgg-cache.json (füllt der Website-Workflow mit skripte/bgg-abruf.mjs).
 // Aufruf im Projektordner: .\.werkzeuge\node-v26.13.0-win-x64\node.exe topliste\monat-erzeugen.mjs
-// Website: node topliste/monat-erzeugen.mjs --web _site/monatsrueckblick
+// Website: node topliste/monat-erzeugen.mjs --web _site/monatsrueckblick [--jahr-web _site/jahresrueckblick]
 //   legt dort index.html und monat-daten.js ab; die Cover kommen aus /assets/cover/ der Website.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ladeDaten, rangliste } from "../skripte/lib/daten.mjs";
+import { webPfade } from "../skripte/lib/web-pfade.mjs";
 
 const ORDNER = path.dirname(fileURLToPath(import.meta.url));
 const webIndex = process.argv.indexOf("--web");
@@ -95,7 +96,7 @@ const ersterMonat = [...erstePartie.values()].sort()[0]?.slice(0, 7);
 // Anteil an der Spielzeit je Thema oder Mechanik; nur Spiele, für die BGG die Merkmale kennt
 // wert: Spiel -> Liste von Namen (Themen, Mechaniken, Designer …)
 // zusammen: Namen, die im Monat nur bei genau denselben Spielen stehen (z. B. ein Autorenduo), werden ein Eintrag „A & B“
-function merkmale(liste, wert, uebersetzen = (s) => s, zusammen = false) {
+function merkmale(liste, wert, uebersetzen = (s) => s, zusammen = false, anzahl = ANZAHL_MERKMALE) {
   const summe = new Map();
   let gesamt = 0;
   for (const z of liste) {
@@ -124,7 +125,7 @@ function merkmale(liste, wert, uebersetzen = (s) => s, zusammen = false) {
   return [...gruppen.values()]
     .map((g) => ({ name: kurz(g.teile), voll: g.teile.length > 1 ? verbinde(g.teile) : undefined, teile: g.teile.length > 1 ? g.teile : undefined, minuten: g.minuten }))
     .sort((a, b) => b.minuten - a.minuten || a.name.localeCompare(b.name, "de"))
-    .slice(0, ANZAHL_MERKMALE).map((m) => ({ ...m, anteil: Math.round((m.minuten / gesamt) * 100) }));
+    .slice(0, anzahl).map((m) => ({ ...m, anteil: Math.round((m.minuten / gesamt) * 100) }));
 }
 
 // BGG unterscheidet Namensgleiche mit Zusätzen wie „Petr Štich (III)“ oder „Starling Games (II)“
@@ -143,14 +144,19 @@ const FELDER = {
   verlage: [(b) => b?.verlage?.slice(0, 1), ohneZusatz],
 };
 
-const monate = {};
-for (const schluessel of [...new Set(d.partien.map((p) => p.datum.slice(0, 7)))].sort()) {
+// Ein Zeitraum (Monat „2026-03“ oder Jahr „2026“): alle Partien, deren Datum so beginnt
+// anzahl: Einträge je Liste (Monat 6, Jahr 25 für die Seitenleiste; die Instagram-Bilder zeigen davon die Top 10)
+// mitInfo: je Spiel alle Themen, Mechaniken, Designer, Illustration und Verlage (Jahresrückblick: Klick aufs Cover)
+function zeitraum(schluessel, anzahl = ANZAHL_MERKMALE, mitInfo = false) {
   const partien = d.partien.filter((p) => p.datum.startsWith(schluessel));
   const liste = rangliste(partien, null, dauer);
-  const listen = Object.fromEntries(Object.entries(FELDER).map(([feld, [wert, uebersetzen, zusammen]]) => [feld, merkmale(liste, wert, uebersetzen, zusammen)]));
-  monate[schluessel] = {
+  const listen = Object.fromEntries(Object.entries(FELDER).map(([feld, [wert, uebersetzen, zusammen]]) => [feld, merkmale(liste, wert, uebersetzen, zusammen, anzahl)]));
+  return {
     partien: partien.length,
     abende: new Set(partien.map((p) => p.datum)).size,
+    // Im Jahr: Anzahl aller Spiele und Premieren, auch wenn nur die ersten maxSpiele gezeigt werden
+    anzahlSpiele: liste.length,
+    premieren: liste.filter((z) => erstePartie.get(z.schluessel).startsWith(schluessel)).length,
     spiele: liste.map((z) => {
       const s = spiele.get(z.schluessel);
       // Für die klickbaren Listen rechts: welche der gezeigten Merkmale hat dieses Spiel?
@@ -165,11 +171,23 @@ for (const schluessel of [...new Set(d.partien.map((p) => p.datum.slice(0, 7)))]
         cover: s?.bgg?.cover ? path.basename(s.bgg.cover) : null,
         premiere: erstePartie.get(z.schluessel).startsWith(schluessel),
         merkmale: merkmaleSpiel,
+        ...(mitInfo ? { info: Object.fromEntries(Object.entries(FELDER).map(([feld, [wert, uebersetzen = (x) => x]]) => [feld, [...new Set((wert(s?.bgg) ?? []).map(uebersetzen))]])) } : {}),
       };
     }),
     ...listen,
   };
 }
+
+const monate = {};
+for (const schluessel of [...new Set(d.partien.map((p) => p.datum.slice(0, 7)))].sort()) {
+  const { anzahlSpiele, premieren, ...m } = zeitraum(schluessel);
+  monate[schluessel] = m;
+}
+
+// Jahresrückblick: alle Spiele des Jahres nach Spielzeit
+const jahre = {};
+for (const jahr of [...new Set(d.partien.map((p) => p.datum.slice(0, 4)))].sort()) jahre[jahr] = zeitraum(jahr, 25, true);
+const ersterJahr = ersterMonat?.slice(0, 4);
 
 const daten = { stand: d.heute, ersterMonat, monate };
 const ausgabe = webZiel ?? ORDNER;
@@ -180,7 +198,22 @@ if (webZiel) {
   // Gleiche Seite wie lokal, nur die Cover liegen auf der Website unter /assets/cover/
   const seite = fs.readFileSync(path.join(ORDNER, "monat.html"), "utf8");
   if (!seite.includes("../src/assets/cover/")) throw new Error("monat.html: Coverpfad ../src/assets/cover/ nicht gefunden.");
-  fs.writeFileSync(path.join(webZiel, "index.html"), seite.replaceAll("../src/assets/cover/", "../assets/cover/"));
+  fs.writeFileSync(path.join(webZiel, "index.html"), webPfade(seite.replaceAll("../src/assets/cover/", "../assets/cover/")));
+}
+// Jahresrückblick (topliste/jahr.html): lokal neben monat.html, auf der Website mit --jahr-web _site/jahresrueckblick
+const jahrIndex = process.argv.indexOf("--jahr-web");
+if (jahrIndex !== -1 && !process.argv[jahrIndex + 1]) throw new Error("Nach --jahr-web fehlt der Zielordner, z. B. _site/jahresrueckblick");
+const jahrZiel = jahrIndex === -1 ? (webZiel ? null : ORDNER) : path.resolve(process.argv[jahrIndex + 1]);
+if (jahrZiel) {
+  fs.mkdirSync(jahrZiel, { recursive: true });
+  fs.writeFileSync(path.join(jahrZiel, "jahr-daten.js"),
+    "// Erzeugt von topliste/monat-erzeugen.mjs, nicht von Hand ändern.\nwindow.JAHRE = " + JSON.stringify({ stand: d.heute, ersterJahr, jahre }, null, 1) + ";\n");
+  if (jahrZiel !== ORDNER) {
+    const seite = fs.readFileSync(path.join(ORDNER, "jahr.html"), "utf8");
+    if (!seite.includes("../src/assets/cover/")) throw new Error("jahr.html: Coverpfad ../src/assets/cover/ nicht gefunden.");
+    fs.writeFileSync(path.join(jahrZiel, "index.html"), webPfade(seite.replaceAll("../src/assets/cover/", "../assets/cover/")));
+  }
+  console.log(`jahr-daten.js${jahrZiel !== ORDNER ? " und index.html" : ""} in ${path.relative(process.cwd(), jahrZiel)} geschrieben: ${Object.keys(jahre).join(", ")}.`);
 }
 const mitMerkmalen = Object.values(monate).filter((m) => m.themen.length).length;
 console.log(`${webZiel ? "index.html und " : ""}monat-daten.js in ${path.relative(process.cwd(), ausgabe)} geschrieben, Stand ${d.heute}: ${Object.keys(monate).length} Monate, ${mitMerkmalen} davon mit Themen und Mechaniken.`);

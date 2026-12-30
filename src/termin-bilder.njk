@@ -1,0 +1,252 @@
+---
+permalink: /termine/bilder/
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termine – Bilder zum Teilen</title>
+<link rel="icon" href="{{ '/assets/logo/favicon-32.png' | url }}" type="image/png" sizes="32x32">
+{#- Versteckte Seite (nicht verlinkt, nicht in der Sitemap, erreichbar über /socialmediacenter/): je kommendem Termin ein Bild 1080 × 1350 (4:5)
+    für Beiträge und eine Story 1080 × 1920 (9:16) für Instagram- und WhatsApp-Status. Daten wie auf /termine/ (termine.xlsx).
+    Die Bilder entstehen im Browser (html2canvas wird erst beim Herunterladen geladen). #}
+<style>
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Fraunces"; font-weight: 700; src: url("{{ '/assets/schriften/fraunces-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-400-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-400-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("{{ '/assets/schriften/atkinson-hyperlegible-latin-ext-700-normal.woff2' | url }}") format("woff2"); unicode-range: U+0100-024F; }
+  :root {
+    --creme: #efdec6; --creme-hell: #f8f0e2; --aubergine: #514859; --aubergine-dunkel: #3b3342; --tinte: #2b2530;
+    --gold: #e19f42; --petrol: #21444c; --gruen: #2f7d4f;
+    --titel: "Fraunces", Georgia, serif; --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--text); background: var(--aubergine-dunkel); color: var(--creme-hell); min-height: 100vh; }
+
+  /* ---------- Bedienleiste (nicht auf den Bildern) ---------- */
+  .leiste { position: sticky; top: 0; z-index: 5; background: var(--tinte); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  .leiste h1 { font: 700 20px var(--titel); margin-right: auto; }
+  .leiste h1 a { color: inherit; text-decoration: none; }
+  .leiste h1 small { font: 400 14px var(--text); color: var(--creme); display: block; }
+  .leiste label { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  select, .knopf { font: 700 15px var(--text); color: var(--creme-hell); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; min-height: 40px; padding: 0 16px; cursor: pointer; }
+  select { max-width: 100%; }
+  select option { color: var(--tinte); }
+  .knopf:hover, select:hover { background: rgba(255,255,255,.15); }
+  .knopf:disabled { opacity: .55; cursor: wait; }
+  .knopf:focus-visible, select:focus-visible { outline: 3px solid var(--creme); outline-offset: 2px; }
+  .leer { padding: 40px 20px; text-align: center; color: var(--creme); }
+  .serie { display: flex; flex-wrap: wrap; gap: 28px 24px; padding: 20px; justify-content: center; align-items: flex-start; }
+  .serie[hidden] { display: none; }
+  .folie-platz { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .folie-platz .knoepfe { display: flex; gap: 8px; }
+  .folie-platz .knopf { min-height: 34px; font-size: 14px; padding: 0 12px; }
+  .folie-rahmen { width: calc(1080px * var(--s, .36)); height: calc(1350px * var(--s, .36)); position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .folie-rahmen.hoch { height: calc(1920px * var(--s, .36)); }
+  .folie-nr { font-size: 13px; color: var(--creme); }
+
+  /* ---------- Bild 1080 × 1350 bzw. Story 1080 × 1920 ---------- */
+  .folie { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform: scale(var(--s, .36)); transform-origin: 0 0;
+    display: flex; flex-direction: column; overflow: hidden; color: var(--tinte); font-family: var(--text);
+    background: radial-gradient(900px 700px at 100% 100%, rgba(225,159,66,.2), transparent 60%), var(--creme); }
+  .f-band { background: var(--aubergine); color: var(--creme-hell); padding: 54px 64px 46px; position: relative;
+    background-image: radial-gradient(rgba(255,255,255,.05) 2px, transparent 2.3px); background-size: 28px 28px; }
+  .f-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: var(--gold); }
+  .f-ueber { font: 700 26px var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .f-titel { font: 700 96px/1.02 var(--titel); margin-top: 10px; }
+  .f-inhalt { flex: 1; min-height: 0; padding: 54px 64px 0; display: flex; flex-direction: column; gap: 32px; }
+
+  .wann { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px; }
+  .kalenderblatt { flex: none; width: 290px; border-radius: 26px; overflow: hidden; background: var(--creme-hell); text-align: center;
+    border-bottom: 7px solid #d2bfa6; }  /* ohne Schatten: html2canvas malt ihn als graue Kanten */
+  .kalenderblatt .tag { background: var(--gold); font: 700 46px var(--text); padding: 14px 0; letter-spacing: .06em; }
+  .kalenderblatt .zahl { font: 700 140px/1 var(--titel); padding-top: 18px; }
+  .kalenderblatt .monat { font: 700 46px var(--text); color: var(--aubergine); padding: 4px 0 20px; text-transform: uppercase; letter-spacing: .1em; }
+  .wo { display: flex; flex-direction: column; gap: 14px; }
+  .zeit { font: 700 92px/1 var(--titel); }
+  .zeit small { display: block; font: 400 28px var(--text); color: var(--aubergine); margin-top: 10px; }
+  .ort { font: 700 52px/1.12 var(--titel); }
+  .adresse { font: 400 31px/1.3 var(--text); margin-top: 8px; color: var(--aubergine); }
+
+  .hinweise { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .chip { background: var(--creme-hell); border-radius: 999px; padding: 14px 30px; font: 700 32px var(--text); color: var(--aubergine); border: 2px solid #d9c7ad; }
+  .chip.gold { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+
+  .einladung { margin-top: auto; background: var(--aubergine); color: var(--creme-hell); border-radius: 26px; padding: 28px 40px; font: 700 40px/1.2 var(--titel); text-align: center; }
+  .einladung small { display: block; font: 400 27px/1.35 var(--text); color: var(--creme); margin-top: 10px; }
+
+  .f-fuss { padding: 30px 64px 38px; display: flex; align-items: center; gap: 22px; font: 700 27px var(--text); color: var(--aubergine); }
+  .f-fuss img { width: 84px; height: 84px; }
+  .f-fuss small { display: block; font-weight: 400; font-size: 22px; }
+
+  /* Story: freie Streifen oben und unten für die Bedienelemente von Instagram und WhatsApp, alles etwas größer */
+  .folie.story { height: 1920px; padding: 210px 0 230px;
+    background: linear-gradient(var(--aubergine) 0 210px, transparent 210px), radial-gradient(900px 800px at 100% 80%, rgba(225,159,66,.2), transparent 60%), var(--creme); }
+  .folie.story .f-band { padding-top: 30px; padding-bottom: 56px; }
+  .folie.story .f-titel { font-size: 112px; }
+  .folie.story .f-inhalt { padding-top: 70px; gap: 44px; }
+  .folie.story .wann { gap: 40px; }
+  .folie.story .kalenderblatt { width: 360px; }
+  .folie.story .kalenderblatt .zahl { font-size: 190px; }
+  .folie.story .zeit { font-size: 104px; }
+  .folie.story .ort { font-size: 56px; }
+  .folie.story .adresse { font-size: 34px; }
+  .folie.story .einladung { font-size: 46px; }
+
+  @media (max-width: 600px) { .leiste { position: static; } .serie { padding: 14px 10px; } }
+</style>
+</head>
+<body>
+{%- set termine = daten.termine | batch(8) | first if daten.termine.length else [] %}
+<header class="leiste">
+  <h1><a href="{{ '/socialmediacenter/' | url }}">‹ Social Media Center</a><small>Termine als Bild (4:5) und als Story (9:16)</small></h1>
+  {%- if termine.length %}
+  <label>Termin <select id="auswahl">
+    {%- for t in termine %}<option value="{{ loop.index0 }}">{{ t.langText }} · {{ t.art }}</option>{% endfor %}
+  </select></label>
+  {%- endif %}
+</header>
+
+{%- macro inhalt(t, erster) %}
+<div class="f-band">
+  <div class="f-ueber">{{ "Nächster Termin" if erster else "Termin vormerken" }}</div>
+  <div class="f-titel">{{ t.art }}</div>
+</div>
+<div class="f-inhalt">
+  <div class="wann">
+    <div class="kalenderblatt"><div class="tag">{{ t.teile.tag | upper }}</div><div class="zahl">{{ t.teile.zahl }}</div><div class="monat">{{ t.teile.monat }}</div></div>
+    <div class="wo">
+      <div class="zeit">{{ t.zeit or "Uhrzeit folgt" }}{% if t.bisText %}<small>{{ t.bisText }}</small>{% endif %}</div>
+      <div><div class="ort">{{ t.ort or "Ort folgt" }}</div>{% if t.adresse %}<div class="adresse">{{ t.adresse }}</div>{% endif %}</div>
+    </div>
+  </div>
+  {%- if t.kosten or t.hinweis %}
+  <div class="hinweise">
+    {%- if t.hinweis %}<span class="chip gold">{{ t.hinweis }}</span>{% endif %}
+    {%- if t.kosten %}<span class="chip">{{ t.kosten }}</span>{% endif %}
+  </div>
+  {%- endif %}
+  {%- if t.anmeldung %}
+  <div class="einladung">Bitte vorher anmelden<small>per WhatsApp an Martin: {{ verein.telefon }}</small></div>
+  {%- else %}
+  <div class="einladung">Neue sind herzlich willkommen!<small>Einfach vorbeikommen, Spiele sind da. Fragen gern per WhatsApp an Martin.</small></div>
+  {%- endif %}
+</div>
+<div class="f-fuss">
+  <img src="{{ '/assets/logo/logo-256.webp' | url }}" alt="">
+  <div>boardgames-muenstereifel.de/termine<small>Alle Termine und der Kalender zum Abonnieren</small></div>
+</div>
+{%- endmacro %}
+
+<main id="serien">
+  {%- for t in termine %}
+  <section class="serie" data-nr="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>
+    <div class="folie">{{ inhalt(t, loop.first) }}</div>
+    <div class="folie story">{{ inhalt(t, loop.first) }}</div>
+  </section>
+  {%- else %}
+  <p class="leer">Es stehen gerade keine Termine in termine.xlsx.</p>
+  {%- endfor %}
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var auswahl = document.getElementById("auswahl");
+  var serien = Array.prototype.slice.call(document.querySelectorAll(".serie"));
+  if (!serien.length) return;
+  var kannTeilen = !!(navigator.canShare && window.File && (function () {
+    try { return navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }); } catch (e) { return false; }
+  })());
+
+  // Jede Folie bekommt Rahmen (Vorschau), Beschriftung und Knöpfe
+  serien.forEach(function (serie) {
+    Array.prototype.slice.call(serie.querySelectorAll(":scope > .folie")).forEach(function (folie) {
+      var story = folie.classList.contains("story");
+      var platz = document.createElement("div");
+      platz.className = "folie-platz";
+      platz.innerHTML = '<div class="folie-rahmen' + (story ? " hoch" : "") + '"></div><div class="folie-nr">'
+        + (story ? "Story 9:16 (1080 × 1920)" : "Beitrag 4:5 (1080 × 1350)") + '</div><div class="knoepfe">'
+        + '<button class="knopf" type="button" data-speichern>Herunterladen</button>'
+        + (kannTeilen ? '<button class="knopf" type="button" data-teilen>Teilen</button>' : "") + "</div>";
+      serie.insertBefore(platz, folie);
+      platz.firstChild.appendChild(folie);
+    });
+  });
+
+  function skaliere() {
+    var breite = Math.min(window.innerWidth - 40, 400);
+    document.documentElement.style.setProperty("--s", (breite / 1080).toFixed(4));
+  }
+  function zeige(nr) {
+    if (!serien[nr]) nr = 0;
+    auswahl.value = String(nr);
+    serien.forEach(function (s, i) { s.hidden = i !== Number(nr); });
+  }
+
+  // ---------- Bilder erzeugen ----------
+  var h2cLaden;
+  function ladeH2c() {
+    h2cLaden = h2cLaden || new Promise(function (ok, fehler) {
+      var s = document.createElement("script");
+      s.src = "{{ '/assets/html2canvas.min.js' | url }}";
+      s.onload = ok; s.onerror = function () { h2cLaden = null; fehler(new Error("html2canvas nicht geladen")); };
+      document.head.appendChild(s);
+    });
+    return h2cLaden;
+  }
+  async function bild(folie) {
+    await ladeH2c();
+    await document.fonts.ready;
+    var story = folie.classList.contains("story");
+    folie.setAttribute("data-jetzt", "");
+    try {
+      var leinwand = await html2canvas(folie, {
+        width: 1080, height: story ? 1920 : 1350, scale: 1, useCORS: true, backgroundColor: "#efdec6", logging: false,
+        onclone: function (doc) { doc.querySelector(".folie[data-jetzt]").style.transform = "none"; },
+      });
+    } finally { folie.removeAttribute("data-jetzt"); }
+    var blob = await new Promise(function (ok) { leinwand.toBlob(ok, "image/png"); });
+    var text = auswahl.options[auswahl.selectedIndex].text.split(" · ")[0].replace(/[^0-9.]/g, "");
+    return new File([blob], "termin-" + text + (story ? "-story" : "") + ".png", { type: "image/png" });
+  }
+  function herunterladen(datei) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(datei);
+    a.download = datei.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+  async function mitKnopf(knopf, folie, teilen) {
+    var text = knopf.textContent;
+    knopf.disabled = true; knopf.textContent = "Wird erstellt …";
+    try {
+      var d = await bild(folie);
+      if (teilen) await navigator.share({ files: [d], title: "Unser nächster Termin" }); else herunterladen(d);
+    } catch (e) {
+      if (!e || e.name !== "AbortError") { alert("Das Bild konnte nicht erstellt werden. Bitte stattdessen einen Screenshot machen."); console.error(e); }
+    }
+    knopf.disabled = false; knopf.textContent = text;
+  }
+  document.getElementById("serien").addEventListener("click", function (e) {
+    var k = e.target.closest("[data-speichern], [data-teilen]");
+    if (!k) return;
+    mitKnopf(k, k.closest(".folie-platz").querySelector(".folie"), k.hasAttribute("data-teilen"));
+  });
+
+  auswahl.addEventListener("change", function () {
+    zeige(auswahl.value);
+    history.replaceState(null, "", "?termin=" + auswahl.value);
+  });
+  window.addEventListener("resize", skaliere);
+  skaliere();
+  zeige(new URLSearchParams(location.search).get("termin") || 0);
+})();
+</script>
+</body>
+</html>

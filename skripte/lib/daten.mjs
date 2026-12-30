@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import readExcelFile from "read-excel-file/node";
+import { ladeSpieletreffs } from "./spieletreffs.mjs";
 
 const MONATE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 const TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -111,7 +112,7 @@ export function rangliste(partien, abDatum, maxDauer) {
   );
 }
 
-async function leseBlatt(pfad, blatt, warnungen, pflicht = true) {
+export async function leseBlatt(pfad, blatt, warnungen, pflicht = true) {
   if (!fs.existsSync(pfad)) {
     if (pflicht) warnungen.push(`Datei fehlt: ${path.basename(pfad)}`);
     return [];
@@ -456,6 +457,11 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
   const fotosNachArt = fotos.filter((f) => f.terminArt).reduce((m, f) => ((m[f.terminArt] ??= []).push(f), m), {});
 
   // Startseite: oben der nächste Abend, zu dem man ohne Anmeldung kommen kann, darunter die drei Termine danach
+  // Spieletreffs in der Region (spieletreffs.xlsx). Ohne die Datei bleibt die Seite leer, das ist keine Warnung wert.
+  const spieletreffs = fs.existsSync(pfad("spieletreffs.xlsx"))
+    ? await ladeSpieletreffs({ blatt: (name, pflicht = true) => leseBlatt(pfad("spieletreffs.xlsx"), name, warnungen, pflicht), heute, warnungen, eigeneTermine: termine, orte })
+    : null;
+
   const naechsterOffen = termine.find((t) => !t.anmeldung) ?? termine[0] ?? null;
   const termineStart = termine.filter((t) => t !== naechsterOffen).slice(0, 3);
 
@@ -482,6 +488,7 @@ export async function ladeDaten({ ordner = process.env.DATEN_ORDNER ?? "daten", 
     fokus, fokusNachSlug, bggSkala: BGG_SKALA, sammlung, kategorienSammlung,
     fotos, fotosStart: fotos.filter((f) => f.startseite), fotosNeuHier: fotos.filter((f) => f.neuHier),
     fotosNachArt,
+    spieletreffs,
     alleSpiele: [...spiele.values()].sort((a, b) => a.name.localeCompare(b.name, "de")),
     warnungen,
   };

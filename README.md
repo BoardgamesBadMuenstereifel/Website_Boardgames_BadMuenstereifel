@@ -53,6 +53,59 @@ Blatt **Arten**, eine Zeile pro Terminart. Kosten und Anmeldung stehen nur hier,
 - Ändern sich die Preise, änderst du sie nur hier. Die Texte auf der Startseite und auf „Neu hier?“ (z. B. „Samstags kostet es 5 €“ und die Tabelle „Unsere Termine auf einen Blick“) musst du dann allerdings im Code anpassen lassen.
 - Für Social-Deduction-Abende wie Blood on the Clocktower trägst du einen Termin mit der Art „Social Deduction“ ein, sobald er in der WhatsApp-Gruppe abgestimmt ist.
 
+## Spieletreffs in der Region: `spieletreffs.xlsx`
+
+Die Seite `/spieletreffs/` zeigt alle offenen Spieletreffs aus der Gegend, nicht nur unsere: eine 3D-Karte, das Spielejahr als Kalender und jede Gruppe mit eigener Karte, sortiert nach dem Alphabet. Unter `/spieletreffs/bilder/` gibt es dazu neutrale Bilder zum Teilen, ohne unser Logo und unsere Adresse. Die Seite ist absichtlich nirgends verlinkt, steht nicht in der Sitemap und ist für Suchmaschinen gesperrt. Gebaut wird sie mit `node spieletreffs/bauen.mjs --web _site/spieletreffs`, auf GitHub passiert das automatisch.
+
+**Das Verzeichnis ist öffentlich:** In `spieletreffs.xlsx` gehören nur Angaben, die jeder lesen darf, auch bei ausgeblendeten Clubs. Kontakte erst eintragen, wenn die Person der Veröffentlichung zugestimmt hat.
+
+**Schocken** (Würfelspiel) erkennt die Seite am Namen in der Spalte Treff und zeigt es getrennt von den Brettspieltreffs.
+
+**Regelmäßige Termine musst du nicht einzeln eintragen.** Die Seite rechnet sie aus dem Rhythmus selbst aus.
+
+**Die Excel-Datei ist die Quelle.** Bearbeite `daten/spieletreffs.xlsx` direkt in Excel, sie wird nicht mehr aus einem Skript neu erzeugt.
+
+Blatt **Treffs**, eine Zeile pro regelmäßigem Treff (ein Club kann mehrere haben):
+
+| Club | Treff | Rhythmus | Uhrzeit | Bis | Ort | Adresse | Kategorien | Kosten | Anmeldung | Hinweis | Auf Karte |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Beispielclub | Skat | Jeden Donnerstag | 14:00 | 17:00 | Gemeindezentrum | Beispielstraße 1, 53909 Zülpich | | | | | |
+
+Diese Schreibweisen versteht die Seite beim **Rhythmus**:
+
+- „Jeden Dienstag“, „Dienstags“, „Jeden Dienstag und Donnerstag“
+- „Jeden 2. und 4. Dienstag“, „Jeden ersten Sonntag im Monat“, „Jeden letzten Freitag“, „Jeden 1., 3. und letzten Samstag“
+- „Alle 2 Wochen mittwochs ab 06.01.2027“ (bei „alle 2 Wochen“ und „14-tägig“ braucht sie den ersten Termin)
+- Zusätzlich „ab 10.01.2027“ und „bis 30.06.2027“, z. B. für einen Treff, der erst im Januar startet
+- „Mittwochs in geraden Kalenderwochen“ (oder „ungerade KW“) und Monate wie „November bis März“, z. B. „Mittwochs in geraden Kalenderwochen, April bis Oktober“
+
+Versteht sie den Rhythmus nicht (z. B. „1× im Monat samstags“), steht der Treff trotzdem in der Clubliste, aber ohne Termine, und `WARNUNGEN.md` sagt Bescheid. Solche Termine trägst du dann als Einzeltermine ein. Gibt es noch gar keine Termine, schreib beim Rhythmus „Termine folgen“: Dann steht der Treff in der Clubliste, ohne Warnung (so beim Spieleregal in Zülpich). Sobald es für den Treff Einzeltermine gibt, verschwindet die Warnung. So ist es beim Treff in Merzbach: Dort werden die Termine immer für ein, zwei Monate geplant.
+
+- **Bis:** Ende des Treffs, z. B. 17:00. Dann steht „14–17 Uhr“ auf der Seite. „Open End“ geht auch („18 Uhr – Open End“). Darf leer bleiben.
+- **Auf Karte:** „Nein“, wenn der Treff keinen Punkt auf der Karte bekommen soll (so bei Social Deduction im Teichmann-Haus). Seine Termine stehen trotzdem im Kalender. Leer lassen heißt: auf die Karte.
+- **Kategorien:** mehrere mit Komma trennen. Leer lassen heißt: die Kategorien des Clubs (Blatt Clubs).
+- **Adresse:** Für Orte, die auf dem Blatt Orte in `termine.xlsx` stehen, darfst du sie leer lassen.
+
+Blatt **Einzeltermine** für alles, was vom Rhythmus abweicht: Club, Datum, Uhrzeit, Bis, Treff, Ort, Adresse, Kategorien, Hinweis, Fällt aus.
+
+- **Fällt ein Termin aus:** Club, Datum, Treff und „Ja“ bei **Fällt aus**, gern mit Hinweis wie „Weihnachtspause“. Der Termin erscheint durchgestrichen mit „fällt aus“.
+- **Andere Uhrzeit oder anderer Ort an einem Tag:** gleicher Treff, gleiches Datum, nur die geänderten Spalten ausfüllen.
+- **Sondertermin** (z. B. ein Spieleflohmarkt): eine Zeile mit eigenem Namen bei **Treff**.
+
+Blatt **Clubs**: Club, Kurzname, Kategorien, Beschreibung, Link, Kontakt, Telefon, E-Mail, Termine von der Website, Ausblenden.
+
+- **Kontakt, Telefon, E-Mail:** Weil alle Termine ohne Gewähr sind, soll jedes Spieletreffen einen Kontakt haben (Name und Telefon oder E-Mail). Fehlen Telefon und E-Mail, steht „Kontakt: folgt“ auf der Seite und `WARNUNGEN.md` sagt Bescheid.
+
+- **Kurzname** erscheint auf der Karte auf dem Bild zum Teilen, dort ist wenig Platz. Höchstens etwa 11 Zeichen, z. B. „WüBü“. Im Kalender (Webseite und Bilder zum Teilen) steht hinter der Uhrzeit der Ort des Treffs, nicht der Club.
+- **Ausblenden:** „Ja“ nimmt das Spieletreffen überall von der Seite (Karte, Kalender, Liste, Bilder). Alle Angaben bleiben in der Datei. Zum Einblenden das „Ja“ löschen.
+- **Termine von der Website:** „Ja“ nur bei uns. Dann kommen unsere Termine direkt aus `termine.xlsx`, du musst sie nicht doppelt pflegen. Ein Treff gehört zu einem Termin, wenn er so heißt wie die Terminart (z. B. „Spieleabend“). Der Rhythmus ist bei uns nur Beschreibung.
+
+Blatt **Kategorien**: Kategorie, Kurz (steht auf dem Etikett), Farbe, Beschreibung (am besten mit ein, zwei bekannten Beispielspielen).
+
+- **Farbe:** Erlaubt sind Gelb, Orange, Pink, Rosa, Grün, Hellgrün, Blau, Hellblau, Anthrazit, Braun, Rot, Petrol, Türkis, Oliv, Violett, Lila, Grau. Die Schriftfarbe auf dem Etikett wählt die Seite selbst, damit sie lesbar bleibt. Die Reihenfolge des Blatts ist auch die Reihenfolge der Etiketten.
+
+Blatt **Karte** (freiwillig): Die Karte zeichnet die Seite selbst, ohne Google Maps oder einen anderen Kartendienst, damit keine Besucherdaten nach außen gehen. Die Orte stammen aus den Adressen der Treffs (die Stadt hinter der Postleitzahl). Die Lage der Orte rund um Bad Münstereifel kennt die Seite schon, von Zülpich bis Rheinbach und von Blankenheim bis Weilerswist (die Orte mit Spieletreffs sind mit Wikipedia geprüft). Für einen Ort, den sie noch nicht kennt, sagt `WARNUNGEN.md` Bescheid. Dann trägst du ihn hier ein: **Ort** (so geschrieben wie in der Adresse) und **Koordinaten**, z. B. „50.66, 6.79“. Die Koordinaten bekommst du in Google Maps per Rechtsklick auf den Ort, die erste Zeile im Menü kopiert sie. Ein Ortsteil bekommt einen eigenen Punkt, wenn er so in der Adresse steht, z. B. „53894 Mechernich-Lorbach“ beim Samstagstermin.
+
 ## Spiele eines Abends eintragen: `partien.xlsx`
 
 Pro Partie eine Zeile mit Datum und Spiel. Mehr nicht.

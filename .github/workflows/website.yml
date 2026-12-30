@@ -47,6 +47,12 @@ jobs:
       - name: Monatsrückblick bauen
         run: node topliste/monat-erzeugen.mjs --web _site/monatsrueckblick
 
+      # Spieletreffs in der Region unter /spieletreffs/: nirgends verlinkt, nicht in der Sitemap, für Suchmaschinen gesperrt
+      - name: Spieletreffs bauen
+        run: node spieletreffs/bauen.mjs --web _site/spieletreffs
+        env:
+          PFAD_PREFIX: ${{ vars.EIGENE_DOMAIN == 'ja' && '/' || format('/{0}/', github.event.repository.name) }}
+
       - name: Cache und Warnungen sichern
         run: |
           git config user.name "website-bot"

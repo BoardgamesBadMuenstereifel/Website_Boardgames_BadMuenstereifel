@@ -12,11 +12,20 @@ const figur = i => `<svg class="figur" style="fill:${st.clubs[i].farbe}" viewBox
 const BAU = { "Bad Münstereifel-Schönau": "kessel", "Mechernich-Lorbach": "halle", "Euskirchen-Wüschheim/Büllesheim": "halle2", Weilerswist: "kirche", "Mechernich-Firmenich": "zikkurat", Merzbach: "schaenke" };
 const NAME = { "Bad Münstereifel-Schönau": ["Schönau", "Schönau"], "Euskirchen-Wüschheim/Büllesheim": ["Wüschheim/Büllesheim", "Wüschheim"] };
 
-// Schocken ist ein Würfelspiel mit eigenen Terminen und wird überall getrennt vom Brettspieltreff gezeigt
-const istSchocken = name => /schocken/i.test(name ?? "");
 const WUERFEL = `<svg class="wuerfel" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5"/><circle cx="7" cy="7" r="2.1"/><circle cx="17" cy="7" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="7" cy="17" r="2.1"/><circle cx="17" cy="17" r="2.1"/></svg>`;
+const TURM = `<svg class="turm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 4.5 8.5V23h15V8.5Z"/><circle cx="12" cy="12" r="4.6"/><path class="zeiger" d="M12 9v3.2l2 1.3"/></svg>`;
+const ANMELDEN = [["WhatsApp", verein.whatsappDirekt], ["E-Mail", `mailto:${verein.mail}?subject=Anmeldung%20Blood%20on%20the%20Clocktower`]];
+// Extra-Termine mit eigenen Regeln stehen überall getrennt von den normalen Brettspieltreffs, jeder mit eigenem Zeichen.
+// Erkannt werden sie am Namen in der Spalte Treff.
+const EXTRA = {
+  schocken: { passt: /schocken/i, name: "Schocken", zeichen: WUERFEL, marke: "Schocken: kein normaler Brettspieltreff", kurz: "Schocken: ein Würfelspiel, kein normaler Brettspieltreff",
+    legende: "<b>Schocken</b> bei WüBü: ein Würfelspiel, kein normaler Brettspieltreff", text: () => "<p>Hier wird das Würfelspiel Schocken gespielt. Das ist kein normaler Brettspieltreff.</p>" },
+  clocktower: { passt: /social deduction|clocktower/i, name: "Blood on the Clocktower", zeichen: TURM, marke: "Blood on the Clocktower: 10 € Eintritt, nur mit Anmeldung", kurz: "Blood on the Clocktower (Social Deduction): 10 € Eintritt, nur mit Anmeldung",
+    legende: "<b>Blood on the Clocktower</b> in Bad Münstereifel: Social Deduction, 10 € Eintritt, nur mit Anmeldung", text: t => `<p>Social Deduction für größere Gruppen: Wer lügt? Kein normaler Brettspieltreff.</p><p><b>${e(t.kosten)}</b></p><p>Anmelden: <a href="${ANMELDEN[0][1]}" rel="noopener">WhatsApp</a> · <a href="${ANMELDEN[1][1]}">E-Mail</a></p>`, anmelden: true },
+};
+const extraArt = name => Object.keys(EXTRA).find(k => EXTRA[k].passt.test(name ?? ""));
 const nr = Object.fromEntries(st.clubs.map((c, i) => [c.slug, i]));
-const termine = st.termine.map(t => ({ d: t.datum, ...(t.bis ? { b: t.bis } : {}), c: nr[t.club.slug], treff: t.treff, ...(istSchocken(t.treff) ? { s: 1 } : {}), zeit: t.zeit, o: lage.has(t.kalOrt) ? t.kalOrt : "", ort: t.ortZeile || "Ort folgt", on: t.adresse ? t.ort : t.ortZeile || "Ort folgt", adr: t.adresse, route: t.route, k: t.kosten, a: t.anmeldung, h: t.hinweis, x: t.ausfall, kat: t.kategorien.map(k => k.slug) }));
+const termine = st.termine.map(t => ({ d: t.datum, ...(t.bis ? { b: t.bis } : {}), c: nr[t.club.slug], treff: t.treff, ...(extraArt(t.treff) ? { s: extraArt(t.treff) } : {}), zeit: t.zeit, o: lage.has(t.kalOrt) ? t.kalOrt : "", ort: t.ortZeile || "Ort folgt", on: t.adresse ? t.ort : t.ortZeile || "Ort folgt", adr: t.adresse, route: t.route, k: t.kosten, a: t.anmeldung, h: t.hinweis, x: t.ausfall, kat: t.kategorien.map(k => k.slug) }));
 const orte = new Map();
 const ort = (key, c) => { if (!lage.has(key)) return; const o = orte.get(key) ?? { key, lage: lage.get(key), bau: BAU[key] || "halle", clubs: [] }; if (!o.clubs.includes(c)) o.clubs.push(c); orte.set(key, o); };
 // Auf die Karte kommen nur regelmäßige Treffpunkte. Einmalige Orte (Kloster Steinfeld, FH) stehen nur in der Jahresübersicht.
@@ -24,14 +33,14 @@ st.clubs.forEach((c, i) => c.treffs.forEach(t => { if (t.stadt && !t.ohneKarte) 
 const O = [...orte.values()].sort((a, b) => b.lage[0]-a.lage[0]);
 const staedte = ["Euskirchen", "Zülpich", "Mechernich", "Bad Münstereifel"].filter(s => !orte.has(s)).map(name => ({ name, lage: lage.get(name) }));
 const erster = termine.find(t => !t.x && !t.s && t.o);
-const daten = { heute, jahr, start: erster?.o, clubs: st.clubs.map(c => ({ name: c.name, kurz: c.kurz, slug: c.slug, farbe: c.farbe, kat: c.alleKategorien.map(k => k.slug) })), orte: O, staedte, termine };
+const daten = { heute, jahr, start: erster?.o, clubs: st.clubs.map(c => ({ name: c.name, kurz: c.kurz, slug: c.slug, farbe: c.farbe, kat: c.alleKategorien.map(k => k.slug) })), orte: O, staedte, termine, extra: Object.fromEntries(Object.entries(EXTRA).map(([k, x]) => [k, { name: x.name, marke: x.marke, kurz: x.kurz, ...(x.anmelden ? { anmelden: ANMELDEN } : {}) }])) };
 const namen = key => NAME[key] ?? [key.split("-").at(-1), key.split("-").at(-1)];
 const kats = l => `<ul class="kats">${l.map(k => `<li>${e(k.kurz)}</li>`).join("")}</ul>`;
 
 const treffKarte = (c, i) => `<li class="treff" data-club="${i}" id="treff-${c.slug}" style="--f:${c.farbe};--fs:${c.farbe === "#f0b43a" ? "#2b2530" : "#fffdf7"}"><h3>${figur(i)}<span>${e(c.name)}</span></h3><div class="t-inhalt">
 <p class="t-orte">${e(c.orte.join(" · "))}</p>${kats(c.alleKategorien)}
 <p class="t-naechster" data-naechster="${i}"></p>
-${c.treffs.filter(t => istSchocken(t.name)).map(t => `<div class="t-schocken"><h4>${WUERFEL}Extra-Termine: Schocken</h4><p>Hier wird das Würfelspiel Schocken gespielt. Das ist kein normaler Brettspieltreff.</p><p>${e([t.rhythmus, t.zeit].filter(Boolean).join(", "))}</p><p data-schocken="${i}"></p></div>`).join("")}
+${c.treffs.filter(t => extraArt(t.name)).map(t => { const a = extraArt(t.name), x = EXTRA[a]; return `<div class="t-extra"><h4>${x.zeichen}<span>Extra-Termine: ${x.name}</span></h4>${x.text(t)}<p>${e([t.rhythmus, t.zeit].filter(Boolean).join(", "))}</p><p data-extra="${i} ${a}"></p></div>`; }).join("")}
 <details><summary>Mehr erfahren</summary>${c.treffOrte.length ? `<p><b>Wo genau:</b> ${e(c.treffOrte.join(" · "))}</p>` : ""}${c.beschreibung ? `<p>${e(c.beschreibung)}</p>` : ""}
 <p><b>Kontakt:</b> ${c.telefon || c.mail ? [c.kontakt && e(c.kontakt), c.telefon && `<a href="tel:${e(c.telefonLink.replace(/\(.*$/, ""))}">${e(c.telefon)}</a>`, c.mail && `<a href="mailto:${e(c.mail)}">${e(c.mail)}</a>`].filter(Boolean).join(" · ") : "folgt"}</p>
 ${c.anzahlTermine ? `<p><a href="${BASIS}kalender/${c.slug}.ics" download>Termine in meinen Kalender</a></p>` : ""}${c.link ? `<p><a href="${e(c.link)}" rel="noopener">${e(c.linkText)} von ${e(c.name)}</a></p>` : ""}</details>
@@ -54,7 +63,7 @@ const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta n
 <section class="jahrteil breit" id="jahr" aria-labelledby="h-jahr"><h2 id="h-jahr">Das Spielejahr ${jahr}</h2>
 <div class="filter" role="group" aria-label="Nach Spieletreff filtern"><button type="button" data-club="" aria-pressed="true">Alle Spieletreffs</button>${st.clubs.map((c, i) => `<button type="button" data-club="${i}" aria-pressed="false">${figur(i)}${e(c.kurz === "Sophien" ? "Sophiengemeinde Weilerswist" : c.kurz === "STM" || c.kurz === "BG BAM" ? c.name : c.kurz)}</button>`).join("")}</div>
 <details class="spielart"><summary>Was möchtest du spielen? <span data-kat-stand>Alles</span></summary><div class="filter klein-filter" role="group" aria-label="Nach Spielart filtern"><button type="button" data-kat="" aria-pressed="true">Alles</button>${st.benutzteKategorien.map(k => `<button type="button" data-kat="${k.slug}" aria-pressed="false" title="${e(k.beschreibung)}">${e(k.kurz)}</button>`).join("")}</div></details>
-${termine.some(t => t.s) ? `<ul class="legende"><li><i class="l-treff"></i><span><b>Brettspieltreff</b> in der Farbe der Gruppe</span></li><li><i class="l-schocken">${WUERFEL}</i><span><b>Schocken</b> bei WüBü: ein Würfelspiel, kein normaler Brettspieltreff</span></li></ul>` : ""}
+${termine.some(t => t.s) ? `<ul class="legende"><li><i class="l-treff"></i><span><b>Brettspieltreff</b> in der Farbe der Gruppe</span></li>${Object.keys(EXTRA).filter(a => termine.some(t => t.s === a)).map(a => `<li><i class="l-extra" style="--f:${st.clubs[termine.find(t => t.s === a).c].farbe}">${EXTRA[a].zeichen}</i><span>${EXTRA[a].legende}</span></li>`).join("")}</ul>` : ""}
 <div class="jahr" data-jahr></div><button type="button" class="knopf still jahr-mehr" data-jahr-mehr>Ganzes Jahr zeigen</button>
 <p class="hinweis" data-reicht></p><p class="hinweis"><b>Alle Termine ohne Gewähr.</b> Stimm dich am besten vorher kurz mit dem Kontakt des Spieletreffs ab.</p></section>
 

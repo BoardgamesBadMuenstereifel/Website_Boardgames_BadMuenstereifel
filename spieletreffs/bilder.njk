@@ -162,13 +162,13 @@ eleventyExcludeFromCollections: true
   .kalender .f-inhalt{padding-top:34px}.kal-wt{color:var(--gold);font-size:22px}.kal-tag{background:rgba(255,255,255,.06)}.kal-tag .nr,.kal-tag.we .nr{color:var(--creme)}.kal-mehr{color:var(--creme)}
   .kc{background:var(--creme-hell);color:var(--tinte);border:0;padding:6px 3px 7px 12px}.kc b{font-size:21px}.kc span{font-size:20px;margin-top:2px}
   .club{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.clubs.kompakt .club{padding:20px 22px 20px}.club h3{color:var(--creme-hell)}.club .orte{color:var(--gold)}.club .punkte{color:var(--creme)}.club .k{border:1px solid rgba(255,255,255,.28)}
-  /* Schocken: eigener Termin für das Würfelspiel, kein normaler Brettspieltreff. Umrandet statt gefüllt, mit Würfel */
-  .kc.schocken{background:none;border:3px solid var(--gold);color:var(--creme-hell);padding:4px 3px 5px 6px}.kc.schocken b{color:var(--gold)}.kc.schocken span{font-weight:700}
+  /* Extra-Termine (Schocken, Blood on the Clocktower): umrandet statt gefüllt, mit eigenem Zeichen */
+  .kc.extra-termin{background:none;border:3px solid var(--gold);color:var(--creme-hell);padding:4px 3px 5px 6px}.kc.extra-termin b{color:var(--gold)}.kc.extra-termin span{font-weight:700}
   /* Mehrere Treffs an einem Tag: engere Einträge, damit nichts abgeschnitten wird */
-  .kal-tag{padding-bottom:3px}.kc{flex:none}.eng{gap:4px}.eng .kc{padding-top:2px;padding-bottom:3px}.eng .kc b,.eng .kc span{font-size:19px;line-height:1.06;margin-top:0}.eng .kc.schocken{border-width:2px;padding:0 3px 1px 7px}.eng .wuerfel{width:18px;height:18px;vertical-align:-2px}.eng .kc .ort{display:none}
-  .sehr-eng{gap:3px}.sehr-eng .nr{font-size:24px;padding-top:0}.sehr-eng .kc{padding-top:1px;padding-bottom:2px}.sehr-eng .kc b,.sehr-eng .kc span{font-size:17px;line-height:1.03}.sehr-eng .kc.schocken{border-width:2px;padding:0 3px 0 7px}.sehr-eng .wuerfel{width:16px;height:16px;vertical-align:-2px}.sehr-eng .kal-mehr{line-height:1}
+  .kal-tag{padding-bottom:3px}.kc{flex:none}.eng{gap:4px}.eng .kc{padding-top:2px;padding-bottom:3px}.eng .kc b,.eng .kc span{font-size:19px;line-height:1.06;margin-top:0}.eng .kc.extra-termin{border-width:2px;padding:0 3px 1px 7px}.eng .wuerfel{width:18px;height:18px;vertical-align:-2px}.eng .kc .ort{display:none}
+  .sehr-eng{gap:3px}.sehr-eng .nr{font-size:24px;padding-top:0}.sehr-eng .kc{padding-top:1px;padding-bottom:2px}.sehr-eng .kc b,.sehr-eng .kc span{font-size:17px;line-height:1.03}.sehr-eng .kc.extra-termin{border-width:2px;padding:0 3px 0 7px}.sehr-eng .wuerfel{width:16px;height:16px;vertical-align:-2px}.sehr-eng .kal-mehr{line-height:1}
   .wuerfel{display:inline-block;width:22px;height:22px;vertical-align:-3px}
-  .schocken-legende{display:flex;align-items:center;gap:14px;margin-top:18px;font:400 24px/1.25 var(--text);color:var(--creme-hell)}.schocken-legende .wuerfel{width:34px;height:34px;flex:none}
+  .extra-legende{display:flex;align-items:center;gap:14px;margin-top:18px;font:400 24px/1.25 var(--text);color:var(--creme-hell)}.extra-legende+.extra-legende{margin-top:8px}.extra-legende .wuerfel{width:34px;height:34px;flex:none}
   .club .extra{display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 12px 10px;border:3px solid var(--gold);border-radius:12px;font:700 19px/1.25 var(--text);color:var(--creme-hell)}.club .extra .wuerfel{width:28px;height:28px;flex:none}
   .mitmachen,.mitmachen b{background:var(--gold);color:var(--tinte)}
 </style>
@@ -205,8 +205,15 @@ eleventyExcludeFromCollections: true
   var kat = function (k) { return '<span class="k" style="--k:' + k.farbe + ';--ks:' + k.schrift + '">' + esc(k.kurz) + "</span>"; };
   var kats = function (liste) { return '<div class="ks">' + liste.map(kat).join("") + "</div>"; };
   var streifen = function (s) { return '<i class="streifen" style="background:' + s + '"></i>'; };
-  var istSchocken = function (name) { return /schocken/i.test(name || ""); };
+  // Extra-Termine mit eigenem Zeichen, erkannt am Namen des Treffs (wie in bauen.mjs)
+  var EXTRA = [
+    { passt: /schocken/i, kal: "Schocken", club: "Extra-Termine nur für das Würfelspiel Schocken", legende: function (t) { return "<b>Schocken</b> (" + esc(kurzOrt(t.kalOrt)) + "): ein Würfelspiel, kein normaler Brettspieltreff"; } },
+    { passt: /social deduction|clocktower/i, kal: "Clocktower", ohneOrt: true, club: "Extra: Blood on the Clocktower, 10 €, nur mit Anmeldung", legende: function () { return "<b>Blood on the Clocktower:</b> 10 € Eintritt, nur mit Anmeldung (Bad Münstereifel)"; } },
+  ];
+  var extraArt = function (name) { return EXTRA.find(function (x) { return x.passt.test(name || ""); }); };
   var WUERFEL = '<svg class="wuerfel" width="34" height="34" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#e19f42"/><g fill="#2b2530"><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="7" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="2.2"/></g></svg>';
+  var TURM = '<svg class="wuerfel" width="34" height="34" viewBox="0 0 24 24"><path d="M12 1 4.5 8.5V23h15V8.5Z" fill="#e19f42"/><circle cx="12" cy="12.5" r="4.6" fill="#2b2530"/><path d="M12 9.5v3.2l2 1.3" fill="none" stroke="#e19f42" stroke-width="1.6"/></svg>';
+  EXTRA[0].zeichen = WUERFEL; EXTRA[1].zeichen = TURM;
   // Kurzer Ortsname für den Kalender: „Euskirchen-Wüschheim/Büllesheim“ → „Wüschheim“
   var kurzOrt = function (o) { return String(o || "").split("-").pop().split("/")[0]; };
   var tagZahl = function (iso) { return Number(iso.slice(8, 10)); };
@@ -226,7 +233,7 @@ eleventyExcludeFromCollections: true
     platz.className = "folie-platz";
     platz.innerHTML = '<div class="folie-rahmen"><div class="folie ' + klasse + '">' + band
       + '<div class="f-inhalt"></div>'
-      + '<div class="f-fuss"><div class="seite"></div></div>'
+      + '<div class="f-fuss"><div class="seite">1</div></div>'
       + '</div></div><div class="folie-nr"></div><div class="knoepfe"><button class="knopf" type="button" data-speichern>Herunterladen</button>'
       + (kannTeilen ? '<button class="knopf" type="button" data-teilen>Teilen</button>' : "") + "</div>";
     $("folien").appendChild(platz);
@@ -312,15 +319,18 @@ eleventyExcludeFromCollections: true
       var zuViele = liste.length > maxChips;
       var enge = zuViele || liste.length > 2 ? " eng sehr-eng" : liste.length > 1 ? " eng" : "";
       var chips = liste.slice(0, liste.length > maxChips ? 2 : maxChips).map(function (t) {
-        if (istSchocken(t.treff)) return '<div class="kc schocken"><b>' + esc(t.uhrzeit || "") + " " + WUERFEL + "</b><span>Schocken</span><span class=\"ort\">" + esc(kurzOrt(t.kalOrt)) + "</span></div>";
+        var x = extraArt(t.treff);
+        if (x) return '<div class="kc extra-termin"><b>' + esc(t.uhrzeit || "") + " " + x.zeichen + "</b><span>" + x.kal + "</span>" + (x.ohneOrt ? "" : '<span class="ort">' + esc(kurzOrt(t.kalOrt)) + "</span>") + "</div>";
         return '<div class="kc">' + streifen(t.streifen) + "<b>" + esc(t.uhrzeit || "") + "</b><span>" + esc(kurzOrt(t.kalOrt)) + "</span></div>";
       }).join("");
       if (zuViele) chips += '<div class="kal-mehr">+ ' + (liste.length - 2) + (liste.length === 3 ? " weiterer" : " weitere") + "</div>";
       html += '<div class="kal-tag' + enge + (i % 7 > 4 ? " we" : "") + (iso < D.stand ? " vorbei" : "") + '"><div class="nr">' + tag + "</div>" + chips + "</div>";
     }
     html += "</div>";
-    var schockenTermin = aktiv.find(function (t) { return istSchocken(t.treff); });
-    if (schockenTermin) html += '<div class="schocken-legende">' + WUERFEL + "<div><b>Schocken</b> (" + esc(kurzOrt(schockenTermin.kalOrt)) + "): ein Würfelspiel, kein normaler Brettspieltreff</div></div>";
+    EXTRA.forEach(function (x) {
+      var t = aktiv.find(function (t) { return x.passt.test(t.treff); });
+      if (t) html += '<div class="extra-legende">' + x.zeichen + "<div>" + x.legende(t) + "</div></div>";
+    });
     f.querySelector(".f-inhalt").innerHTML = html;
 
     // 4. Clubs: wer, wo, was. Ohne Termine, die stehen im Kalender. Alles auf ein Bild; reicht der Platz nicht,
@@ -332,13 +342,15 @@ eleventyExcludeFromCollections: true
     };
     var zuVoll = function (el) { return el.scrollHeight > el.clientHeight + 1; };
     var karten = D.clubs.map(function (c) {
+      // „Bad Münstereifel“ nicht wiederholen, wenn darüber schon „Bad Münstereifel-Schönau“ steht
+      var punkte = c.treffOrte.filter(function (p) { return !c.orte.some(function (o) { return o.indexOf(p + "-") === 0; }); });
       var el = document.createElement("div");
       el.className = "club";
       el.innerHTML = "<h3>" + esc(c.name) + (c.beispiel ? '<span class="beispiel">Beispiel</span>' : "") + "</h3>"
         + (c.orte.length ? '<div class="orte">' + esc(c.orte.join(" · ")) + "</div>" : "")
-        + (c.treffOrte.length ? '<div class="punkte">' + esc(c.treffOrte.join(" · ")) + "</div>" : "")
+        + (punkte.length ? '<div class="punkte">' + esc(punkte.join(" · ")) + "</div>" : "")
         + (c.beschreibung ? '<div class="text">' + esc(c.beschreibung) + "</div>" : "")
-        + (c.treffs.some(function (t) { return istSchocken(t.name); }) ? '<div class="extra">' + WUERFEL + "<div>Extra-Termine nur für das Würfelspiel Schocken</div></div>" : "")
+        + EXTRA.filter(function (x) { return c.treffs.some(function (t) { return x.passt.test(t.name); }); }).map(function (x) { return '<div class="extra">' + x.zeichen + "<div>" + x.club + "</div></div>"; }).join("")
         + kats(c.alleKategorien);
       return el;
     });

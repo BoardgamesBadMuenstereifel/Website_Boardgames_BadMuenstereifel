@@ -1,6 +1,6 @@
 # Warnungen beim letzten Website-Bau
 
-Stand: 2027-01-01
+Stand: 2027-01-02
 
 Die Website wurde trotzdem gebaut. Das hier solltest du dir ansehen:
 
